@@ -1,2 +1,35 @@
-﻿# OnomaLab
-Moteur de production de vidéos sur l'origine et le sens des prénoms (multi-langues), sourcé et sans hallucination.
+# OnomaLab
+
+RAG **à entrées structurées** pour produire des vidéos sourcées sur l'origine et le sens des prénoms
+(comptes MonPrénomFrançais, Amazigh, Hébreu, Turc, Perse).
+
+Principe : un prénom = un objet `FichePrenom`, jamais un morceau de texte libre.
+Chaque affirmation a au moins une source et un niveau de confiance ; les chiffres viennent de la base
+(DuckDB), jamais du LLM ; des contrôles automatiques bloquent le passage en vidéo.
+
+## Démarrage
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+make install
+make check
+```
+
+## Structure
+
+| Dossier | Rôle |
+|---|---|
+| `packs/<langue>/pack.yaml` | Configuration d'une langue (écritures, sources, règles) |
+| `packs/_commun/aliases.yaml` | Table d'alias : variantes et graphies d'un même prénom |
+| `src/onomalab/schema` | Contrats de données (fiche prénom, pack) |
+| `src/onomalab/normalize.py` | Normalisation des prénoms et résolution des alias |
+| `src/onomalab/qa` | Contrôles qualité (copie, sources, accroche) |
+| `video/` | Rendu Remotion (à venir) |
+| `docs/` | Schéma, notes légales, décisions d'architecture (ADR) |
+
+## Feuille de route
+
+`v0.1.0` squelette · `v0.2.0` schéma + alias + contrôles · `v0.3.0` ingestion INSEE (DuckDB) ·
+`v0.4.0` pack français · `v0.5.0` récupération + génération · `v0.6.0` jeu d'évaluation en CI.
+
+Voir `CHANGELOG.md`.
