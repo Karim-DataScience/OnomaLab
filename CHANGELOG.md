@@ -2,6 +2,15 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions sémantiques.
 
+## [0.4.0] - À dater au tag
+### Ajouté
+- `Extrait` et index DuckDB des extraits citables (`indexer_extraits`, `chercher`, `textes_par_id`).
+- Porte de licence : indexation refusée si la source n'est pas déclarée ou pas `verifie` dans `pack.yaml`.
+- Extraction des étymologies de prénoms du Wiktionnaire (wikitext, dump XML ou bz2) : commande `onomalab-wikt`.
+- Script `scripts/telecharger_echantillons_wiktionnaire.py` pour valider le parseur sur de vrais échantillons.
+### Remarque
+- Le parseur Wiktionnaire est écrit sur une structure supposée : non validé sur de vraies données à cette version.
+
 ## [0.3.1] - À dater au tag
 ### Corrigé
 - Le chargeur INSEE reconnaît le format de l'édition 2026 du fichier national (sexe, prenom, periode, valeur, rang)

@@ -32,12 +32,14 @@ Crée `data/processed/onomalab.duckdb` (table `naissances`). Licence à vérifie
 | `src/onomalab/schema` | Contrats de données (fiche prénom, pack) |
 | `src/onomalab/normalize.py` | Normalisation des prénoms et résolution des alias |
 | `src/onomalab/ingest` | Ingestion des données (INSEE vers DuckDB) |
+| `src/onomalab/rag` | Extraits indexés (une entrée = un extrait citable), porte de licence |
+| `scripts/` | Utilitaires (échantillons Wiktionnaire) |
 | `src/onomalab/qa` | Contrôles qualité (copie, sources, accroche) |
 | `docs/` | Schéma, notes légales, décisions d'architecture (ADR) |
 
 ## Feuille de route
 
 `v0.1.0` squelette · `v0.2.0` schéma + alias + contrôles · `v0.3.0` ingestion INSEE (DuckDB) ✔ ·
-`v0.4.0` pack français · `v0.5.0` récupération + génération · `v0.6.0` jeu d'évaluation en CI.
+`v0.4.0` extraits + Wiktionnaire (à valider sur échantillons) · `v0.5.0` récupération + génération · `v0.6.0` jeu d'évaluation en CI.
 
 Voir `CHANGELOG.md`.
