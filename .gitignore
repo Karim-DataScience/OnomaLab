@@ -1,0 +1,14 @@
+﻿__pycache__/
+*.pyc
+.venv/
+.env
+.env.*
+node_modules/
+data/raw/
+*.7z
+*.zip
+out/
+renders/
+.mlflow/
+.DS_Store
+Thumbs.db
