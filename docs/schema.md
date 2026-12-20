@@ -13,6 +13,6 @@ Voir `src/onomalab/schema/fiche.py`, source de vérité.
 1. Une affirmation sans source est refusée à la validation.
 2. Packs amazigh, hébreu et perse : la graphie est obligatoire (l'écriture est l'atout visuel).
 3. Accroche : 11 mots maximum.
-4. Les chiffres (popularité, fête) ne viennent jamais du LLM.
+4. Les chiffres (popularité, fête) ne viennent jamais du LLM. `total_naissances` vient de l'INSEE, arrondi au multiple de 5 : à présenter comme un ordre de grandeur.
 5. Sources contradictoires : confiance `debattu` et une alerte explicite.
 6. Aucune source trouvée : pas de fiche (« non attesté »).

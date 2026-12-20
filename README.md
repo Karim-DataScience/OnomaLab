@@ -15,6 +15,14 @@ make install
 make check
 ```
 
+## Données INSEE
+
+```bash
+onomalab-insee --csv data/raw/<fichier-national-insee>.csv
+```
+
+Crée `data/processed/onomalab.duckdb` (table `naissances`). Licence à vérifier : voir `DATA_LICENSES.md`.
+
 ## Structure
 
 | Dossier | Rôle |
@@ -23,13 +31,13 @@ make check
 | `packs/_commun/aliases.yaml` | Table d'alias : variantes et graphies d'un même prénom |
 | `src/onomalab/schema` | Contrats de données (fiche prénom, pack) |
 | `src/onomalab/normalize.py` | Normalisation des prénoms et résolution des alias |
+| `src/onomalab/ingest` | Ingestion des données (INSEE vers DuckDB) |
 | `src/onomalab/qa` | Contrôles qualité (copie, sources, accroche) |
-| `video/` | Rendu Remotion (à venir) |
 | `docs/` | Schéma, notes légales, décisions d'architecture (ADR) |
 
 ## Feuille de route
 
-`v0.1.0` squelette · `v0.2.0` schéma + alias + contrôles · `v0.3.0` ingestion INSEE (DuckDB) ·
+`v0.1.0` squelette · `v0.2.0` schéma + alias + contrôles · `v0.3.0` ingestion INSEE (DuckDB) ✔ ·
 `v0.4.0` pack français · `v0.5.0` récupération + génération · `v0.6.0` jeu d'évaluation en CI.
 
 Voir `CHANGELOG.md`.

@@ -2,6 +2,14 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions sémantiques.
 
+## [0.3.0] - À dater au tag
+### Ajouté
+- Ingestion du Fichier des prénoms INSEE dans DuckDB (commande `onomalab-insee`).
+- `popularite()` : année du pic et total de naissances (alias additionnables, filtre par sexe).
+### Modifié
+- Le rendu vidéo (Remotion) ne fait plus partie du projet : dossier `video/` supprimé.
+- Le pack `arabe` (fichier vide) est retiré de ce dépôt.
+
 ## [0.2.0] - À dater au tag
 ### Ajouté
 - Schéma `FichePrenom` (sources obligatoires, niveau de confiance, graphie, accroche).
