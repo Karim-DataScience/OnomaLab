@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "onomalab"
-version = "0.2.0"
+version = "0.3.0"
 description = "RAG à entrées structurées pour produire des vidéos sourcées sur l'origine et le sens des prénoms."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -12,10 +12,14 @@ license = { text = "MIT" }
 dependencies = [
     "pydantic>=2.6",
     "pyyaml>=6.0",
+    "duckdb>=1.0",
 ]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.5", "pre-commit>=3.7"]
+
+[project.scripts]
+onomalab-insee = "onomalab.ingest.insee:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
