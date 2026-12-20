@@ -1,0 +1,40 @@
+"""Contrôles qualité d'une fiche avant passage en vidéo."""
+
+from __future__ import annotations
+
+from onomalab.qa.copy_check import longest_common_run
+from onomalab.schema.fiche import FichePrenom
+
+MAX_MOTS_COPIES = 10  # violation si la suite commune dépasse 10 mots
+
+
+def verifier_fiche(
+    fiche: FichePrenom,
+    extraits: dict[str, str],
+    max_mots_copies: int = MAX_MOTS_COPIES,
+) -> list[str]:
+    """Retourne la liste des problèmes (vide = fiche acceptable).
+
+    `extraits` : extrait_id -> texte de l'extrait récupéré pour cette fiche.
+    """
+    problemes: list[str] = []
+    for nom, aff in (
+        ("origine", fiche.origine),
+        ("signification", fiche.signification),
+        ("anecdote", fiche.anecdote),
+    ):
+        if aff is None:
+            continue
+        for src in aff.sources:
+            texte_source = extraits.get(src.extrait_id)
+            if texte_source is None:
+                problemes.append(f"{nom} : extrait inconnu {src.extrait_id!r}")
+                continue
+            run = longest_common_run(aff.texte, texte_source)
+            if run > max_mots_copies:
+                problemes.append(
+                    f"{nom} : copie de {run} mots consécutifs depuis {src.extrait_id!r}"
+                )
+        if aff.confiance == "debattu" and not fiche.alertes:
+            problemes.append(f"{nom} : confiance 'debattu' sans alerte explicite")
+    return problemes
