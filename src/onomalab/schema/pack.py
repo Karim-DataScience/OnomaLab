@@ -12,6 +12,7 @@ from onomalab.schema.fiche import PackId
 
 
 class SourcePack(BaseModel):
+    id: str
     nom: str
     type: Literal["livre", "base_structuree", "web", "dictionnaire_en_ligne"]
     statut: Literal["a_verifier", "verifie", "ecarte"] = "a_verifier"

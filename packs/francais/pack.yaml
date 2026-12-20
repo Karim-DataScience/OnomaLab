@@ -4,5 +4,13 @@ langue: Français (latin, grec, celte, germanique)
 systemes_ecriture: ["Latin"]
 graphie_obligatoire: false
 relecture_native: false
-sources: []   # à remplir source par source, avec licence vérifiée (voir DATA_LICENSES.md)
+sources:
+  # Passer `statut` à `verifie` UNIQUEMENT après avoir vérifié la licence (voir DATA_LICENSES.md).
+  # Tant que ce n'est pas fait, l'indexation de cette source est refusée par le code.
+  - id: wiktionnaire-fr
+    nom: Wiktionnaire (dump frwiktionary)
+    type: dictionnaire_en_ligne
+    statut: a_verifier
+    licence: "CC BY-SA (version à confirmer)"
+    notes: "Attribution et partage à l'identique à respecter."
 notes: ""
