@@ -2,6 +2,12 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions sémantiques.
 
+## [0.3.1] - À dater au tag
+### Corrigé
+- Le chargeur INSEE reconnaît le format de l'édition 2026 du fichier national (sexe, prenom, periode, valeur, rang)
+  en plus de l'ancien (sexe, preusuel, annais, nombre) ; v0.3.0 échouait sur le vrai fichier.
+- Les lignes sans effectif numérique sont écartées au lieu de faire échouer le chargement.
+
 ## [0.3.0] - À dater au tag
 ### Ajouté
 - Ingestion du Fichier des prénoms INSEE dans DuckDB (commande `onomalab-insee`).
