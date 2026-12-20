@@ -1,0 +1,8 @@
+id: amazigh
+compte: MonPrénomAmazigh
+langue: Amazigh
+systemes_ecriture: ["Tifinagh", "Latin"]
+graphie_obligatoire: true
+relecture_native: true
+sources: []   # à remplir source par source, avec licence vérifiée (voir DATA_LICENSES.md)
+notes: ""

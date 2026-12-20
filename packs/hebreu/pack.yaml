@@ -1,0 +1,8 @@
+id: hebreu
+compte: MonPrénomHébreu
+langue: Hébreu
+systemes_ecriture: ["Hébreu"]
+graphie_obligatoire: true
+relecture_native: false
+sources: []   # à remplir source par source, avec licence vérifiée (voir DATA_LICENSES.md)
+notes: ""
