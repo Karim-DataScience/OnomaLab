@@ -1,12 +1,15 @@
 """Ingestion du Fichier des prénoms de l'INSEE dans DuckDB.
 
-Format attendu (fichier national, CSV) : sexe, preusuel, annais, nombre.
+Deux formats de fichier national CSV sont reconnus :
+- édition 2026 (naissances 1900-2025) : sexe, prenom, periode, valeur, rang
+- anciennes éditions : sexe, preusuel, annais, nombre
+
+Points communs :
 - sexe : 1 = masculin, 2 = féminin
-- les prénoms rares sont regroupés sous la valeur `_PRENOMS_RARES` (écartés ici)
-- l'année `XXXX` regroupe les effectifs de prénoms trop peu fréquents (écartée ici)
-- les effectifs sont arrondis : ce sont des ordres de grandeur, pas des comptes exacts
-- les accents sont absents du fichier (« Rareș » devient « RARES ») : on compare donc sur la
-  forme normalisée (`prenom_norm`).
+- les effectifs (valeur / nombre) sont arrondis au multiple de 5 : ce sont des ordres de grandeur
+- les accents sont absents ou variables selon les éditions : on compare donc sur la forme
+  normalisée (`prenom_norm`)
+- dans les anciennes éditions, les prénoms rares (`_PRENOMS_RARES`) et l'année `XXXX` sont écartés
 
 Le fichier est à télécharger à la main depuis le site de l'INSEE (voir DATA_LICENSES.md).
 """
@@ -14,6 +17,7 @@ Le fichier est à télécharger à la main depuis le site de l'INSEE (voir DATA_
 from __future__ import annotations
 
 import argparse
+from dataclasses import dataclass
 from pathlib import Path
 
 import duckdb
@@ -21,7 +25,19 @@ import duckdb
 from onomalab.normalize import normalize_name
 from onomalab.schema.fiche import Popularite
 
-COLONNES_REQUISES = {"sexe", "preusuel", "annais", "nombre"}
+
+@dataclass(frozen=True)
+class FormatInsee:
+    nom: str
+    prenom: str
+    annee: str
+    nombre: str
+
+
+FORMATS = (
+    FormatInsee("2026 (sexe, prenom, periode, valeur)", "prenom", "periode", "valeur"),
+    FormatInsee("ancien (sexe, preusuel, annais, nombre)", "preusuel", "annais", "nombre"),
+)
 
 
 def connecter(chemin: str | Path = ":memory:") -> duckdb.DuckDBPyConnection:
@@ -33,7 +49,17 @@ def _lecture_csv(csv_path: Path) -> str:
     return f"read_csv('{chemin}', all_varchar=true, header=true, normalize_names=true)"
 
 
-def charger_insee(con: duckdb.DuckDBPyConnection, csv_path: str | Path) -> dict[str, int]:
+def detecter_format(colonnes: set[str]) -> FormatInsee:
+    for fmt in FORMATS:
+        if {"sexe", fmt.prenom, fmt.annee, fmt.nombre} <= colonnes:
+            return fmt
+    attendus = " ou ".join(f.nom for f in FORMATS)
+    raise ValueError(
+        f"format INSEE non reconnu : colonnes trouvées {sorted(colonnes)} ; attendu : {attendus}"
+    )
+
+
+def charger_insee(con: duckdb.DuckDBPyConnection, csv_path: str | Path) -> dict[str, int | str]:
     """(Re)crée la table `naissances` et retourne des statistiques de chargement."""
     csv_path = Path(csv_path)
     if not csv_path.is_file():
@@ -41,17 +67,12 @@ def charger_insee(con: duckdb.DuckDBPyConnection, csv_path: str | Path) -> dict[
     source = _lecture_csv(csv_path)
 
     colonnes = {d[0] for d in con.execute(f"SELECT * FROM {source} LIMIT 0").description}
-    manquantes = COLONNES_REQUISES - colonnes
-    if manquantes:
-        raise ValueError(
-            f"colonnes manquantes dans {csv_path.name} : {sorted(manquantes)} "
-            f"(trouvées : {sorted(colonnes)})"
-        )
+    fmt = detecter_format(colonnes)
 
     con.execute("DROP TABLE IF EXISTS naissances")
     con.execute("DROP TABLE IF EXISTS _normalisation")
     con.execute("CREATE TEMP TABLE _normalisation (prenom VARCHAR, prenom_norm VARCHAR)")
-    noms = con.execute(f"SELECT DISTINCT trim(preusuel) FROM {source}").fetchall()
+    noms = con.execute(f"SELECT DISTINCT trim({fmt.prenom}) FROM {source}").fetchall()
     con.executemany(
         "INSERT INTO _normalisation VALUES (?, ?)",
         [(n[0], normalize_name(n[0])) for n in noms if n[0] is not None],
@@ -61,15 +82,16 @@ def charger_insee(con: duckdb.DuckDBPyConnection, csv_path: str | Path) -> dict[
         CREATE TABLE naissances AS
         SELECT
             CASE trim(r.sexe) WHEN '1' THEN 'M' ELSE 'F' END AS sexe,
-            trim(r.preusuel) AS prenom,
+            trim(r.{fmt.prenom}) AS prenom,
             m.prenom_norm AS prenom_norm,
-            CAST(trim(r.annais) AS INTEGER) AS annee,
-            CAST(trim(r.nombre) AS INTEGER) AS nombre
+            CAST(trim(r.{fmt.annee}) AS INTEGER) AS annee,
+            TRY_CAST(trim(r.{fmt.nombre}) AS INTEGER) AS nombre
         FROM {source} AS r
-        JOIN _normalisation AS m ON m.prenom = trim(r.preusuel)
+        JOIN _normalisation AS m ON m.prenom = trim(r.{fmt.prenom})
         WHERE trim(r.sexe) IN ('1', '2')
-          AND regexp_matches(trim(r.annais), '^[0-9]{{4}}$')
-          AND NOT starts_with(upper(trim(r.preusuel)), '_PRENOMS_RARES')
+          AND regexp_matches(trim(r.{fmt.annee}), '^[0-9]{{4}}$')
+          AND NOT starts_with(upper(trim(r.{fmt.prenom})), '_PRENOMS_RARES')
+          AND TRY_CAST(trim(r.{fmt.nombre}) AS INTEGER) IS NOT NULL
         """
     )
     con.execute("DROP TABLE _normalisation")
@@ -77,7 +99,12 @@ def charger_insee(con: duckdb.DuckDBPyConnection, csv_path: str | Path) -> dict[
 
     lues = con.execute(f"SELECT count(*) FROM {source}").fetchone()[0]
     retenues = con.execute("SELECT count(*) FROM naissances").fetchone()[0]
-    return {"lignes_csv": lues, "lignes_retenues": retenues, "lignes_ecartees": lues - retenues}
+    return {
+        "format": fmt.nom,
+        "lignes_csv": lues,
+        "lignes_retenues": retenues,
+        "lignes_ecartees": lues - retenues,
+    }
 
 
 def popularite(
@@ -120,10 +147,10 @@ def main(argv: list[str] | None = None) -> None:
     stats = charger_insee(con, args.csv)
     bornes = con.execute("SELECT min(annee), max(annee) FROM naissances").fetchone()
     print(f"Base : {args.db}")
+    print(f"Format reconnu : {stats['format']}")
     print(
         f"Lignes CSV : {stats['lignes_csv']} | retenues : {stats['lignes_retenues']} | "
-        f"écartées (rares, XXXX) : {stats['lignes_ecartees']}"
+        f"écartées : {stats['lignes_ecartees']}"
     )
     print(f"Années couvertes : {bornes[0]}–{bornes[1]}")
     con.close()
-
