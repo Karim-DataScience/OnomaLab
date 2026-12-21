@@ -155,3 +155,15 @@ def test_resume_qualite_dans_l_apercu(tmp_path, capsys):
     main(["--source", str(tmp_path), "--format", "html", "--apercu"])
     sortie = capsys.readouterr().out
     assert "Avec glose « … » : 1 | courts (< 80 car.) : 0 | incertains : 1" in sortie
+
+
+def test_resume_et_rapport_fichier(tmp_path):
+    (tmp_path / "Alexandre.html").write_text(PAGE, encoding="utf-8")
+    (tmp_path / "eau.html").write_text(NON_PRENOM, encoding="utf-8")
+    rapport = tmp_path / "rapport" / "r.txt"
+    main(["--source", str(tmp_path), "--format", "html", "--resume", "--rapport", str(rapport)])
+    texte = rapport.read_text(encoding="utf-8")
+    assert "Pages sans extrait prénom (1) : eau" in texte
+    assert "Extraits sans glose (0)" in texte  # Alexandre a une glose
+    assert "Du latin Alexander" not in texte  # --resume : pas le détail des extraits
+    assert "«" in texte  # écrit en UTF-8, pas d'erreur d'encodage

@@ -20,6 +20,7 @@ import xml.etree.ElementTree as ET
 from collections.abc import Iterator
 from pathlib import Path
 
+from onomalab.console import utf8_stdout
 from onomalab.rag.extraits import Extrait, indexer_extraits
 from onomalab.schema.pack import load_pack
 
@@ -228,6 +229,7 @@ def iterer_echantillons(
 
 
 def main(argv: list[str] | None = None) -> None:
+    utf8_stdout()
     p = argparse.ArgumentParser(description="Extrait les étymologies de prénoms du Wiktionnaire")
     p.add_argument(
         "--source", required=True, type=Path, help="dump .xml/.xml.bz2 ou dossier *.wikitext"
@@ -239,6 +241,17 @@ def main(argv: list[str] | None = None) -> None:
         help="html : pages rendues (*.html), fidèles ; wikitext : dump ou pages brutes",
     )
     p.add_argument("--apercu", action="store_true", help="affiche le résultat sans indexer")
+    p.add_argument(
+        "--resume",
+        action="store_true",
+        help="aperçu sans le détail des extraits (implique --apercu)",
+    )
+    p.add_argument(
+        "--rapport",
+        type=Path,
+        help="écrit le rapport dans ce fichier (UTF-8) au lieu de l'afficher : évite les "
+        "problèmes d'encodage de PowerShell",
+    )
     p.add_argument("--annee", type=int, default=2026, help="année du dump (citation)")
     p.add_argument("--db", type=Path, default=Path("data/processed/onomalab.duckdb"))
     p.add_argument("--packs-dir", type=Path, default=Path("packs"))
@@ -256,36 +269,56 @@ def main(argv: list[str] | None = None) -> None:
         )
         extraire = extraire_extraits
     extraits: list[Extrait] = []
+    sans_extrait: list[str] = []
     pages = 0
     for titre, contenu in flux:
         pages += 1
-        extraits.extend(extraire(titre, contenu, annee=args.annee))
+        trouves = extraire(titre, contenu, annee=args.annee)
+        if not trouves:
+            sans_extrait.append(titre)
+        extraits.extend(trouves)
         if args.limite and len(extraits) >= args.limite:
             break
-    non_fiables = sum(1 for e in extraits if not e.fiable)
+
     glose = re.compile(r"«[^»]{2,}»")
-    avec_glose = sum(1 for e in extraits if glose.search(e.texte))
+    non_fiables = sum(1 for e in extraits if not e.fiable)
+    sans_glose = [e.page or e.prenom for e in extraits if not glose.search(e.texte)]
     courts = sum(1 for e in extraits if len(e.texte) < 80)
     incertains = sum(1 for e in extraits if "incertitude" in e.notes)
-    print(f"Pages lues : {pages} | extraits : {len(extraits)} | non fiables : {non_fiables}")
-    print(
-        f"Avec glose « … » : {avec_glose} | courts (< 80 car.) : {courts} | "
-        f"incertains : {incertains}"
-    )
 
-    if args.apercu:
-        for e in extraits:
-            marque = "" if e.fiable else " [NON FIABLE, ne sera pas indexé]"
-            print(f"\n[{e.extrait_id}]{marque} {e.texte}")
-            if e.notes:
-                print(f"   ({e.notes})")
-        return
+    lignes: list[str] = [
+        f"Pages lues : {pages} | extraits : {len(extraits)} | non fiables : {non_fiables}",
+        f"Avec glose « … » : {len(extraits) - len(sans_glose)} | courts (< 80 car.) : {courts} | "
+        f"incertains : {incertains}",
+    ]
+    apercu = args.apercu or args.resume
+    if apercu:
+        lignes.append(
+            f"Pages sans extrait prénom ({len(sans_extrait)}) : {', '.join(sans_extrait)}"
+        )
+        lignes.append(f"Extraits sans glose ({len(sans_glose)}) : {', '.join(sans_glose)}")
+        if not args.resume:
+            for e in extraits:
+                marque = "" if e.fiable else " [NON FIABLE, ne sera pas indexé]"
+                lignes.append(f"\n[{e.extrait_id}]{marque} {e.texte}")
+                if e.notes:
+                    lignes.append(f"   ({e.notes})")
+    else:
+        from onomalab.ingest.insee import connecter
 
-    from onomalab.ingest.insee import connecter
+        pack_cfg = load_pack(args.packs_dir / "francais" / "pack.yaml")
+        args.db.parent.mkdir(parents=True, exist_ok=True)
+        con = connecter(args.db)
+        n = indexer_extraits(con, extraits, pack_cfg)
+        lignes.append(
+            f"{n} extraits indexés dans {args.db} ({non_fiables} écartés car non fiables)"
+        )
+        con.close()
 
-    pack_cfg = load_pack(args.packs_dir / "francais" / "pack.yaml")
-    args.db.parent.mkdir(parents=True, exist_ok=True)
-    con = connecter(args.db)
-    n = indexer_extraits(con, extraits, pack_cfg)
-    print(f"{n} extraits indexés dans {args.db} ({non_fiables} écartés car non fiables)")
-    con.close()
+    texte = "\n".join(lignes)
+    if args.rapport:
+        args.rapport.parent.mkdir(parents=True, exist_ok=True)
+        args.rapport.write_text(texte + "\n", encoding="utf-8")
+        print(f"Rapport écrit dans {args.rapport}")
+    else:
+        print(texte)

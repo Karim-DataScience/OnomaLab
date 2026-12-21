@@ -17,6 +17,7 @@ from pathlib import Path
 
 import duckdb
 
+from onomalab.console import utf8_stdout
 from onomalab.normalize import normalize_name
 
 GENRES = {
@@ -204,6 +205,7 @@ def equivalents(
 
 
 def main(argv: list[str] | None = None) -> None:
+    utf8_stdout()
     p = argparse.ArgumentParser(description="Importe des exports Wikidata (JSON) dans DuckDB")
     p.add_argument(
         "--prenoms", type=Path, nargs="+", help="export(s) : item, itemLabel, typeLabel, langLabel…"

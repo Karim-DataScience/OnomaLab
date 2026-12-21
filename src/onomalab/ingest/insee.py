@@ -22,6 +22,7 @@ from pathlib import Path
 
 import duckdb
 
+from onomalab.console import utf8_stdout
 from onomalab.normalize import normalize_name
 from onomalab.schema.fiche import Popularite
 
@@ -138,6 +139,7 @@ def popularite(
 
 
 def main(argv: list[str] | None = None) -> None:
+    utf8_stdout()
     p = argparse.ArgumentParser(description="Charge le Fichier des prénoms INSEE dans DuckDB")
     p.add_argument("--csv", required=True, type=Path, help="fichier national INSEE (CSV)")
     p.add_argument("--db", type=Path, default=Path("data/processed/onomalab.duckdb"))

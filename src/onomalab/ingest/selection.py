@@ -16,6 +16,7 @@ from pathlib import Path
 
 import duckdb
 
+from onomalab.console import utf8_stdout
 from onomalab.ingest.insee import connecter
 from onomalab.normalize import normalize_name
 
@@ -110,6 +111,7 @@ def titre_depuis_insee(prenom: str) -> str:
 
 
 def main(argv: list[str] | None = None) -> None:
+    utf8_stdout()
     p = argparse.ArgumentParser(description="Sélectionne les prénoms Wiktionnaire par popularité")
     p.add_argument("--titres", required=True, type=Path)
     p.add_argument("--db", type=Path, default=Path("data/processed/onomalab.duckdb"))
