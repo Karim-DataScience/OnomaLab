@@ -6,6 +6,7 @@ Une ligne par source utilisée. **Rien n'est indexé tant que la licence n'est p
 |---|---|---|---|---|---|
 | INSEE, Fichier des prénoms (état civil, 1900-2025) | tous | Licence Ouverte 2.0 (Etalab), selon un texte fourni par Karim ; à confirmer sur la page INSEE | statistiques de popularité, y compris commercial | oui : citer l'INSEE, le Fichier des prénoms et la date de mise à jour (16/07/2026 sur la page consultée) | à compléter |
 | Wiktionnaire (dump frwiktionary) | francais, autres | CC BY-SA (version à confirmer) | à vérifier | oui : attribution et partage à l'identique | |
+| Wikidata (requêtes SPARQL) | tous | CC0 (à confirmer sur la page de licence de Wikidata) | équivalences de prénoms, graphies, genre | non requise | |
 | Gallica / Archive.org (ouvrages du domaine public) | francais, hebreu, perse | domaine public (à confirmer œuvre par œuvre) | à vérifier | | |
 | Ouvrages universitaires récents (amazigh, etc.) | amazigh | droit d'auteur (à confirmer) | à vérifier | | |
 

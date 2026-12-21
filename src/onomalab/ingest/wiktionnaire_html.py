@@ -20,7 +20,16 @@ _BLOCS = frozenset(
     {"p", "dd", "dt", "li", "div", "br", "tr", "dl", "ul", "ol", "table", "blockquote"}
 )
 _CLASSES_IGNOREES = frozenset({"mw-editsection", "reference", "mw-cite-backlink", "noprint"})
+_PARAGRAPHES = frozenset({"p", "dd", "dt", "li"})
 _TITRE = re.compile(r"h[1-6]")
+_ETIQUETTE = re.compile(
+    r"^\(((?:nom|prénom|adjectif|verbe|adverbe|pronom|locution|interjection|symbole|particule"
+    r"|préposition|conjonction)[^()]*)\)\s*",
+    re.IGNORECASE,
+)
+_PLACEHOLDER = re.compile(r"^Étymologie manquante ou incomplète", re.IGNORECASE)
+_DATE_A_PRECISER = re.compile(r"\(Date à préciser\)\s*", re.IGNORECASE)
+_CITATION = re.compile(r"^«.*»\s*—\s*\(")
 
 
 def _propre(texte: str) -> str:
@@ -55,7 +64,7 @@ class _ParseurSections(HTMLParser):
             self._niveau, self._id, self._titre = int(tag[1]), a.get("id") or "", []
             return
         if tag in _BLOCS:
-            self.handle_data(" ")
+            self.handle_data("\n" if tag in _PARAGRAPHES else " ")
 
     def handle_endtag(self, tag: str) -> None:
         if self._ignore:
@@ -73,7 +82,7 @@ class _ParseurSections(HTMLParser):
             self._niveau = None
             return
         if tag in _BLOCS:
-            self.handle_data(" ")
+            self.handle_data("\n" if tag in _PARAGRAPHES else " ")
 
     def handle_data(self, data: str) -> None:
         if self._ignore:
@@ -88,7 +97,40 @@ def sections_html(html: str) -> list[dict]:
     parseur = _ParseurSections()
     parseur.feed(html)
     parseur.close()
-    return [{**s, "texte": _propre("".join(s["texte"]))} for s in parseur.sections]
+    resultat = []
+    for s in parseur.sections:
+        brut = "".join(s["texte"])
+        paragraphes = [p for p in (_propre(x) for x in brut.split("\n")) if p]
+        resultat.append({**s, "paragraphes": paragraphes, "texte": " ".join(paragraphes)})
+    return resultat
+
+
+def _groupes_etymologie(paragraphes: list[str]) -> tuple[list[tuple[str | None, str]], list[str]]:
+    """Regroupe les paragraphes par entrée (étiquette « (Nom propre 1 et Prénom) » etc.).
+
+    Retourne ([(étiquette, texte)], remarques sur ce qui a été écarté).
+    """
+    groupes: list[tuple[str | None, list[str]]] = []
+    remarques: list[str] = []
+    for para in paragraphes:
+        if _PLACEHOLDER.match(para):
+            continue
+        if _CITATION.match(para):
+            remarques.append("citation écartée")
+            continue
+        m = _ETIQUETTE.match(para)
+        if m:
+            groupes.append((m.group(1).strip(), [para[m.end() :]]))
+        elif groupes:
+            groupes[-1][1].append(para)
+        else:
+            groupes.append((None, [para]))
+    sortie = []
+    for etiquette, morceaux in groupes:
+        texte = _DATE_A_PRECISER.sub("", " ".join(morceaux)).strip()
+        if texte:
+            sortie.append((etiquette, texte))
+    return sortie, remarques
 
 
 def extraire_depuis_html(
@@ -112,20 +154,29 @@ def extraire_depuis_html(
         return []
     extraits: list[Extrait] = []
     for s in bloc_fr:
-        if s["titre"].lower().startswith("étymologie") and s["texte"]:
+        if not s["titre"].lower().startswith("étymologie"):
+            continue
+        groupes, remarques = _groupes_etymologie(s["paragraphes"])
+        for etiquette, texte in groupes:
+            if etiquette is not None and "prénom" not in etiquette.lower():
+                continue  # entrée d'un autre type de mot (nom commun, nom de famille…)
+            notes = ["texte rendu (HTML)"]
+            if etiquette:
+                notes.append(f"entrée : {etiquette}")
+            notes.extend(remarques)
             extraits.append(
                 Extrait(
                     extrait_id=f"{source_id}:{titre}#{len(extraits) + 1}",
                     source_id=source_id,
                     pack=pack,  # type: ignore[arg-type]
                     prenom=titre,
-                    texte=s["texte"],
+                    texte=texte,
                     livre="Wiktionnaire",
                     auteur="Contributeurs du Wiktionnaire",
                     annee=annee,
                     page=titre,
                     licence="CC BY-SA (version à confirmer)",
-                    notes="texte rendu (HTML)",
+                    notes=" ; ".join(notes),
                     fiable=True,
                 )
             )

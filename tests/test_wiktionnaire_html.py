@@ -50,3 +50,59 @@ def test_cli_html(tmp_path, capsys):
     sortie = capsys.readouterr().out
     assert "Pages lues : 2 | extraits : 1 | non fiables : 0" in sortie
     assert "Du latin Alexander" in sortie
+
+
+# Structure inspirée de vraies pages (texte neutre) : plusieurs entrées dans une même section.
+MULTI = """
+<div class="mw-heading mw-heading2"><h2 id="fr">Français</h2></div>
+<div class="mw-heading mw-heading3"><h3 id="Étymologie"><span id=".C3.89tymologie"></span><span class="wikt-icon">Étymologie</span></h3></div>
+<dl>
+<dd><i>(<a href="#Nom_propre_1">Nom propre 1</a> et <a href="#Prénom">Prénom</a>)</i> <span class="siècle"><i>(<abbr title="10"><small>X</small></abbr><sup>e</sup> siècle)</i></span> Du latin <i>Maria</i>, du grec ancien <i>María</i>.</dd>
+<dd><i>(<a href="#Nom_propre_2">Nom propre 2</a>)</i> De l’occitan <i>Maria</i>.</dd>
+<dd><i>(<a href="#Nom_de_famille">Nom de famille</a>)</i> Un matronyme.</dd>
+</dl>
+<div class="mw-heading mw-heading3"><h3 id="Prénom">Prénom</h3></div>
+<p>Marie</p>
+"""
+
+CONTINUATION = """
+<div class="mw-heading mw-heading2"><h2 id="fr">Français</h2></div>
+<div class="mw-heading mw-heading3"><h3 id="Étymologie">Étymologie</h3></div>
+<dl>
+<dd><i>(<a href="#fr-prénom">Prénom</a>)</i> Du latin <i>Chlodovechus</i>.</dd>
+<dd>Suite de la même étymologie.</dd>
+<dd>« Une phrase publiée ailleurs. » — (Auteur, <i>Titre</i>, 2004, page 11)</dd>
+<dd><i>(<a href="#fr-nom">Nom commun</a>)</i> Étymologie manquante ou incomplète. Si vous la connaissez, vous pouvez l’ajouter.</dd>
+</dl>
+<div class="mw-heading mw-heading3"><h3 id="fr-prénom">Prénom</h3></div>
+<p>Clovis</p>
+"""
+
+PLACEHOLDER_DATE = """
+<div class="mw-heading mw-heading2"><h2 id="fr">Français</h2></div>
+<div class="mw-heading mw-heading3"><h3 id="Étymologie">Étymologie</h3></div>
+<dl><dd><i>(Date à préciser)</i> Du latin <i>Alexander</i>.</dd></dl>
+<div class="mw-heading mw-heading3"><h3 id="Prénom">Prénom</h3></div>
+"""
+
+
+def test_une_seule_entree_prenom_gardee():
+    extraits = extraire_depuis_html("Marie", MULTI, annee=2026)
+    assert len(extraits) == 1
+    e = extraits[0]
+    assert e.texte == "(Xe siècle) Du latin Maria, du grec ancien María."
+    assert "occitan" not in e.texte and "matronyme" not in e.texte
+    assert "entrée : Nom propre 1 et Prénom" in e.notes
+
+
+def test_continuation_citation_et_placeholder():
+    [e] = extraire_depuis_html("Clovis", CONTINUATION, annee=2026)
+    assert e.texte == "Du latin Chlodovechus. Suite de la même étymologie."
+    assert "Une phrase publiée" not in e.texte
+    assert "manquante" not in e.texte
+    assert "citation écartée" in e.notes
+
+
+def test_date_a_preciser_supprimee():
+    [e] = extraire_depuis_html("Alexandre", PLACEHOLDER_DATE, annee=2026)
+    assert e.texte == "Du latin Alexander."
