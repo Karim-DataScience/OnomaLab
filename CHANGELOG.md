@@ -11,6 +11,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), ver
 - Voie « HTML rendu » (`onomalab-wikt --format html`) : lit le texte déjà développé par le Wiktionnaire (modèles étyl, étylp, date, siècle…), plus fidèle que le wikitext.
 - Champ `fiable` : un extrait dont des modèles à contenu n'ont pas pu être rendus est marqué non fiable et n'est jamais indexé.
 - Voie HTML : une entrée par type de mot (seules les entrées « Prénom » sont gardées ; nom commun, nom propre, nom de famille sont écartés), phrases « Étymologie manquante » et « (Date à préciser) » retirées, citations d'ouvrages écartées.
+- Import d'exports Wikidata (JSON) : prénoms (genre, langues, écritures) et relations, avec séparation « équivalents d'autres langues » / « version de l'autre genre » (commande `onomalab-wikidata`).
 ### Validation
 - Parseur wikitext : essai sur 10 vraies pages, phrases tronquées (« Du, emprunté au. ») ; conservé uniquement avec le blocage `fiable`.
 - Voie HTML : validée sur 10 vraies pages du Wiktionnaire (9 prénoms, 1 témoin négatif).

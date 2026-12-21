@@ -21,6 +21,7 @@ dev = ["pytest>=8", "ruff>=0.5", "pre-commit>=3.7"]
 [project.scripts]
 onomalab-insee = "onomalab.ingest.insee:main"
 onomalab-wikt = "onomalab.ingest.wiktionnaire:main"
+onomalab-wikidata = "onomalab.ingest.wikidata:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
