@@ -31,6 +31,7 @@ class Extrait(BaseModel):
     langue_origine: str | None = None
     licence: str
     notes: str = ""
+    fiable: bool = True  # False : texte incomplet ou douteux, jamais indexé
 
     @property
     def prenom_norm(self) -> str:
@@ -60,6 +61,7 @@ _COLONNES = (
     "langue_origine",
     "licence",
     "notes",
+    "fiable",
 )
 
 
@@ -79,7 +81,8 @@ def creer_table_extraits(con: duckdb.DuckDBPyConnection) -> None:
             page VARCHAR,
             langue_origine VARCHAR,
             licence VARCHAR,
-            notes VARCHAR
+            notes VARCHAR,
+            fiable BOOLEAN
         )
         """
     )
@@ -104,7 +107,10 @@ def _verifier_sources(extraits: list[Extrait], pack_cfg: PackConfig) -> list[str
 def indexer_extraits(
     con: duckdb.DuckDBPyConnection, extraits: list[Extrait], pack_cfg: PackConfig
 ) -> int:
-    """Indexe les extraits (remplace ceux des mêmes sources). Retourne le nombre inséré."""
+    """Indexe les extraits fiables (remplace ceux des mêmes sources). Retourne le nombre inséré.
+
+    Les extraits `fiable=False` (texte incomplet) sont écartés, jamais indexés.
+    """
     for e in extraits:
         if e.pack != pack_cfg.id:
             raise ValueError(f"extrait {e.extrait_id!r} du pack {e.pack!r} ≠ {pack_cfg.id!r}")
@@ -126,8 +132,10 @@ def indexer_extraits(
             e.langue_origine,
             e.licence,
             e.notes,
+            e.fiable,
         )
         for e in extraits
+        if e.fiable
     ]
     marques = ",".join("?" * len(_COLONNES))
     con.executemany(f"INSERT INTO extraits VALUES ({marques})", lignes)

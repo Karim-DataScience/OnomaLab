@@ -109,3 +109,15 @@ def test_chaine_complete_extrait_vers_controle_qualite():
     )
     assert verifier_fiche(fiche, textes_par_id(extraits)) == []
     assert verifier_fiche(fiche, {})  # sans extraits récupérés : problème signalé
+
+
+def test_extraits_non_fiables_jamais_indexes():
+    con = connecter()
+    n = indexer_extraits(
+        con,
+        [_extrait("Yanis"), _extrait("Leo", fiable=False, notes="modèles non rendus : date")],
+        _pack(),
+    )
+    assert n == 1
+    assert chercher(con, "Leo") == []
+    assert chercher(con, "Yanis")[0].fiable

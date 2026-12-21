@@ -54,6 +54,7 @@ def test_extrait_prenom():
         "Du latin Alexander, lui-même du grec ancien Ἀλέξανδρος (« qui repousse les hommes »)."
     )
     assert e.notes == "modèles non rendus : siècle"
+    assert not e.fiable  # « siècle » peut porter du contenu : fail-closed
     assert "autre langue" not in e.texte
 
 
@@ -85,3 +86,13 @@ def test_dossier_echantillons_et_apercu(tmp_path, capsys):
     sortie = capsys.readouterr().out
     assert "Pages lues : 2 | extraits : 1" in sortie
     assert "Du latin Alexander" in sortie
+
+
+def test_modeles_sans_contenu_restent_fiables():
+    wikitext = (
+        "== {{langue|fr}} ==\n=== {{S|étymologie}} ===\n: Du latin ''Marcus''. {{ébauche-étym|fr}}\n"
+        "=== {{S|prénom|fr}} ===\n# Prénom.\n"
+    )
+    [e] = extraire_extraits("Marc", wikitext, annee=2026)
+    assert e.fiable
+    assert e.notes == "modèles non rendus : ébauche-étym"

@@ -24,6 +24,11 @@ from onomalab.rag.extraits import Extrait, indexer_extraits
 from onomalab.schema.pack import load_pack
 
 TYPES_PRENOM = frozenset({"prénom"})
+# Modèles qui ne portent aucun contenu utile : les ignorer ne rend pas le texte douteux.
+# Tout autre modèle ignoré (étylp, date, siècle…) peut avoir contenu du texte : extrait non fiable.
+MODELES_SANS_CONTENU = frozenset(
+    {"pron", "ébauche-étym", "ébauche", "refnec", "réf", "source", "clé de tri"}
+)
 SOURCE_ID = "wiktionnaire-fr"
 
 LANGUES = {
@@ -173,6 +178,7 @@ def extraire_extraits(
         if not texte:
             continue
         notes = f"modèles non rendus : {', '.join(ignores)}" if ignores else ""
+        fiable = all(n in MODELES_SANS_CONTENU for n in ignores)
         extraits.append(
             Extrait(
                 extrait_id=f"{source_id}:{titre}#{len(extraits) + 1}",
@@ -186,6 +192,7 @@ def extraire_extraits(
                 page=titre,
                 licence="CC BY-SA (version à confirmer)",
                 notes=notes,
+                fiable=fiable,
             )
         )
     return extraits
@@ -213,8 +220,10 @@ def iterer_dump(chemin: str | Path) -> Iterator[tuple[str, str]]:
             elem.clear()
 
 
-def iterer_echantillons(dossier: str | Path) -> Iterator[tuple[str, str]]:
-    for f in sorted(Path(dossier).glob("*.wikitext")):
+def iterer_echantillons(
+    dossier: str | Path, extension: str = "wikitext"
+) -> Iterator[tuple[str, str]]:
+    for f in sorted(Path(dossier).glob(f"*.{extension}")):
         yield f.stem, f.read_text(encoding="utf-8")
 
 
@@ -223,6 +232,12 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument(
         "--source", required=True, type=Path, help="dump .xml/.xml.bz2 ou dossier *.wikitext"
     )
+    p.add_argument(
+        "--format",
+        choices=["wikitext", "html"],
+        default="wikitext",
+        help="html : pages rendues (*.html), fidèles ; wikitext : dump ou pages brutes",
+    )
     p.add_argument("--apercu", action="store_true", help="affiche le résultat sans indexer")
     p.add_argument("--annee", type=int, default=2026, help="année du dump (citation)")
     p.add_argument("--db", type=Path, default=Path("data/processed/onomalab.duckdb"))
@@ -230,19 +245,30 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--limite", type=int, default=0, help="arrêt après N extraits (0 = tout)")
     args = p.parse_args(argv)
 
-    flux = iterer_echantillons(args.source) if args.source.is_dir() else iterer_dump(args.source)
+    from onomalab.ingest.wiktionnaire_html import extraire_depuis_html
+
+    if args.format == "html":
+        flux = iterer_echantillons(args.source, "html")
+        extraire = extraire_depuis_html
+    else:
+        flux = (
+            iterer_echantillons(args.source) if args.source.is_dir() else iterer_dump(args.source)
+        )
+        extraire = extraire_extraits
     extraits: list[Extrait] = []
     pages = 0
-    for titre, wikitext in flux:
+    for titre, contenu in flux:
         pages += 1
-        extraits.extend(extraire_extraits(titre, wikitext, annee=args.annee))
+        extraits.extend(extraire(titre, contenu, annee=args.annee))
         if args.limite and len(extraits) >= args.limite:
             break
-    print(f"Pages lues : {pages} | extraits : {len(extraits)}")
+    non_fiables = sum(1 for e in extraits if not e.fiable)
+    print(f"Pages lues : {pages} | extraits : {len(extraits)} | non fiables : {non_fiables}")
 
     if args.apercu:
         for e in extraits:
-            print(f"\n[{e.extrait_id}] {e.texte}")
+            marque = "" if e.fiable else " [NON FIABLE, ne sera pas indexé]"
+            print(f"\n[{e.extrait_id}]{marque} {e.texte}")
             if e.notes:
                 print(f"   ({e.notes})")
         return
@@ -253,5 +279,5 @@ def main(argv: list[str] | None = None) -> None:
     args.db.parent.mkdir(parents=True, exist_ok=True)
     con = connecter(args.db)
     n = indexer_extraits(con, extraits, pack_cfg)
-    print(f"{n} extraits indexés dans {args.db}")
+    print(f"{n} extraits indexés dans {args.db} ({non_fiables} écartés car non fiables)")
     con.close()

@@ -8,8 +8,10 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), ver
 - Porte de licence : indexation refusée si la source n'est pas déclarée ou pas `verifie` dans `pack.yaml`.
 - Extraction des étymologies de prénoms du Wiktionnaire (wikitext, dump XML ou bz2) : commande `onomalab-wikt`.
 - Script `scripts/telecharger_echantillons_wiktionnaire.py` pour valider le parseur sur de vrais échantillons.
+- Voie « HTML rendu » (`onomalab-wikt --format html`) : lit le texte déjà développé par le Wiktionnaire (modèles étyl, étylp, date, siècle…), plus fidèle que le wikitext.
+- Champ `fiable` : un extrait dont des modèles à contenu n'ont pas pu être rendus est marqué non fiable et n'est jamais indexé.
 ### Remarque
-- Le parseur Wiktionnaire est écrit sur une structure supposée : non validé sur de vraies données à cette version.
+- Les parseurs reposent sur des structures supposées. Premier essai du parseur wikitext sur 10 vraies pages : phrases tronquées (« Du, emprunté au. »), d'où le blocage `fiable` et la voie HTML. À valider sur de vraies pages avant de taguer.
 
 ## [0.3.1] - À dater au tag
 ### Corrigé
