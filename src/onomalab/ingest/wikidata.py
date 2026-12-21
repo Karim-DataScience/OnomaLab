@@ -36,16 +36,23 @@ RELATIONS = {
 _QID = re.compile(r"^Q\d+$")
 
 
-def _lire(chemin: str | Path) -> list[dict]:
-    donnees = json.loads(Path(chemin).read_text(encoding="utf-8"))
-    if not isinstance(donnees, list):
-        raise ValueError(
-            f"{Path(chemin).name} : liste attendue (export « JSON fichier » du service de requêtes)"
-        )
-    return donnees
+def _lire(chemin: str | Path | list[str | Path]) -> list[dict]:
+    """Lit un ou plusieurs exports (liste de lignes) et les concatène."""
+    chemins = chemin if isinstance(chemin, list) else [chemin]
+    lignes: list[dict] = []
+    for c in chemins:
+        donnees = json.loads(Path(c).read_text(encoding="utf-8"))
+        if not isinstance(donnees, list):
+            raise ValueError(
+                f"{Path(c).name} : liste attendue (export « JSON fichier » du service de requêtes)"
+            )
+        lignes.extend(donnees)
+    return lignes
 
 
-def charger_prenoms_wikidata(con: duckdb.DuckDBPyConnection, chemin: str | Path) -> dict[str, int]:
+def charger_prenoms_wikidata(
+    con: duckdb.DuckDBPyConnection, chemin: str | Path | list[str | Path]
+) -> dict[str, int]:
     """Table `wd_prenoms` : un prénom Wikidata (QID), son genre, ses langues et écritures."""
     lignes = _lire(chemin)
     par_qid: dict[str, dict] = {}
@@ -86,7 +93,7 @@ def charger_prenoms_wikidata(con: duckdb.DuckDBPyConnection, chemin: str | Path)
 
 
 def charger_relations_wikidata(
-    con: duckdb.DuckDBPyConnection, chemin: str | Path
+    con: duckdb.DuckDBPyConnection, chemin: str | Path | list[str | Path]
 ) -> dict[str, int]:
     """Table `wd_relations` : (prénom, autre forme, relation).
 
@@ -126,6 +133,64 @@ def charger_relations_wikidata(
     return {"lignes": len(lignes), "relations": len(gardees), **ecartees}
 
 
+def charger_libelles_wikidata(
+    con: duckdb.DuckDBPyConnection, chemin: str | Path | list[str | Path]
+) -> dict[str, int]:
+    """Table `wd_libelles` : libellés d'un élément dans d'autres langues (he, ar, fa…).
+
+    Constat sur des exports réels : les libellés `kab` et `tr` sont souvent une simple copie du
+    libellé français (« Alexandre »). Ils sont marqués `copie` et ne sont jamais des graphies.
+    """
+    lignes = _lire(chemin)
+    uniques: dict[tuple[str, str, str], tuple[str, str, bool]] = {}
+    for r in lignes:
+        for cle in ("item", "itemLabel", "lang", "label"):
+            if cle not in r:
+                raise ValueError("colonnes attendues : item, itemLabel, lang, label")
+        qid = r["item"].rsplit("/", 1)[-1]
+        copie = r["label"].strip() == r["itemLabel"].strip()
+        uniques.setdefault((qid, r["lang"], r["label"]), (r["itemLabel"], r["label"], copie))
+    con.execute("DROP TABLE IF EXISTS wd_libelles")
+    con.execute(
+        "CREATE TABLE wd_libelles (qid VARCHAR, prenom VARCHAR, prenom_norm VARCHAR, "
+        "langue VARCHAR, libelle VARCHAR, copie BOOLEAN)"
+    )
+    con.executemany(
+        "INSERT INTO wd_libelles VALUES (?, ?, ?, ?, ?, ?)",
+        [
+            (qid, prenom, normalize_name(prenom), langue, libelle, copie)
+            for (qid, langue, _), (prenom, libelle, copie) in uniques.items()
+        ],
+    )
+    return {"lignes": len(lignes), "libelles": len(uniques)}
+
+
+def chercher_prenoms(con: duckdb.DuckDBPyConnection, prenom: str) -> list[dict]:
+    """Éléments Wikidata dont le libellé normalisé correspond (Yanis retrouve « Yánis »)."""
+    lignes = con.execute(
+        "SELECT qid, label, genre, langues, ecritures FROM wd_prenoms "
+        "WHERE label_norm = ? ORDER BY qid",
+        [normalize_name(prenom)],
+    ).fetchall()
+    return [
+        {"qid": q, "label": lb, "genre": g, "langues": lg, "ecritures": e}
+        for q, lb, g, lg, e in lignes
+    ]
+
+
+def graphies(
+    con: duckdb.DuckDBPyConnection, prenom: str, langues: tuple[str, ...] = ("he", "ar", "fa")
+) -> list[tuple[str, str]]:
+    """[(langue, libellé)] hors copies du libellé français. Candidats à relire, pas des faits."""
+    marques = ",".join("?" * len(langues))
+    lignes = con.execute(
+        f"SELECT DISTINCT langue, libelle FROM wd_libelles "
+        f"WHERE prenom_norm = ? AND NOT copie AND langue IN ({marques}) ORDER BY langue, libelle",
+        [normalize_name(prenom), *langues],
+    ).fetchall()
+    return [(lg, lb) for lg, lb in lignes]
+
+
 def equivalents(
     con: duckdb.DuckDBPyConnection, prenom: str, relation: str = "equivalent"
 ) -> list[str]:
@@ -140,16 +205,23 @@ def equivalents(
 
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(description="Importe des exports Wikidata (JSON) dans DuckDB")
-    p.add_argument("--prenoms", type=Path, help="export : item, itemLabel, typeLabel, langLabel…")
+    p.add_argument(
+        "--prenoms", type=Path, nargs="+", help="export(s) : item, itemLabel, typeLabel, langLabel…"
+    )
+    p.add_argument(
+        "--libelles", type=Path, nargs="+", help="export(s) : item, itemLabel, lang, label"
+    )
     p.add_argument("--relations", type=Path, help="export : itemLabel, relation, otherLabel")
     p.add_argument("--db", type=Path, default=Path("data/processed/onomalab.duckdb"))
     args = p.parse_args(argv)
-    if not (args.prenoms or args.relations):
-        p.error("donner --prenoms et/ou --relations")
+    if not (args.prenoms or args.relations or args.libelles):
+        p.error("donner --prenoms, --relations et/ou --libelles")
     args.db.parent.mkdir(parents=True, exist_ok=True)
     con = duckdb.connect(str(args.db))
     if args.prenoms:
         print("Prénoms :", charger_prenoms_wikidata(con, args.prenoms))
     if args.relations:
         print("Relations :", charger_relations_wikidata(con, args.relations))
+    if args.libelles:
+        print("Libellés :", charger_libelles_wikidata(con, args.libelles))
     con.close()

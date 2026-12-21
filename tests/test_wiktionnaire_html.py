@@ -106,3 +106,44 @@ def test_continuation_citation_et_placeholder():
 def test_date_a_preciser_supprimee():
     [e] = extraire_depuis_html("Alexandre", PLACEHOLDER_DATE, annee=2026)
     assert e.texte == "Du latin Alexander."
+
+
+TOPONYME = """
+<div class="mw-heading mw-heading2"><h2 id="fr">Français</h2></div>
+<div class="mw-heading mw-heading3"><h3 id="Étymologie">Étymologie</h3></div>
+<dl>
+<dd>Du latin <i>dominicus</i>.</dd>
+<dd><i>(<a href="#Île">Île</a>)</i> Du latin <i>dominica</i>, jour où l’île fut découverte.</dd>
+</dl>
+<div class="mw-heading mw-heading3"><h3 id="Prénom">Prénom</h3></div>
+"""
+
+INCERTAIN = """
+<div class="mw-heading mw-heading2"><h2 id="fr">Français</h2></div>
+<div class="mw-heading mw-heading3"><h3 id="Étymologie">Étymologie</h3></div>
+<dl><dd><i>(Siècle à préciser)</i> Du latin <i>Claudius</i>, probablement de <i>claudus</i> pour en
+avoir comporté <sup>[1]</sup> (information à préciser ou à vérifier).</dd></dl>
+<div class="mw-heading mw-heading3"><h3 id="Prénom">Prénom</h3></div>
+"""
+
+
+def test_etiquette_hors_types_de_mots_ecartee():
+    [e] = extraire_depuis_html("Dominique", TOPONYME, annee=2026)
+    assert e.texte == "Du latin dominicus."
+    assert "île" not in e.texte.lower()
+
+
+def test_dates_ne_sont_pas_des_etiquettes():
+    html = TOPONYME.replace('(<a href="#Île">Île</a>)', "(Xe siècle)")
+    [e] = extraire_depuis_html("Dominique", html, annee=2026)
+    assert "dominica" in e.texte  # la date n'ouvre pas une nouvelle entrée
+
+
+def test_marqueurs_d_incertitude_et_notes_de_reference():
+    [e] = extraire_depuis_html("Claude", INCERTAIN, annee=2026)
+    assert e.texte == (
+        "Du latin Claudius, probablement de claudus pour en avoir comporté "
+        "(information à préciser ou à vérifier)."
+    )
+    assert "[1]" not in e.texte and "(information à préciser ou à vérifier)." in e.texte
+    assert "incertitude : à préciser ou à vérifier, à vérifier, probablement" in e.notes

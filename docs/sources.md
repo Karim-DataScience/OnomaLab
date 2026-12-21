@@ -19,3 +19,19 @@ Chaque source a un rôle précis ; aucune n'est utilisée hors de ce rôle. Lice
 - Les liens « même nom que » (P460) sont des équivalents d'autres langues, pas des variantes d'écriture : ne jamais les utiliser pour additionner des chiffres INSEE.
 - Ils mélangent diminutifs, formes dérivées et quelques liens douteux : toute utilisation à l'écran passe par une relecture.
 - Yanis n'a pas été trouvé avec un libellé français.
+
+## Wikidata : graphies (exports de 5 à 9 prénoms)
+- Libellés hébreu (he) et arabe (ar) présents pour plusieurs prénoms ; persan (fa) rare (1 sur 5) ; **aucun libellé en tifinagh**.
+- Les libellés `kab` (kabyle) et `tr` (turc) sont des copies du libellé français : ils ne sont pas des graphies.
+- Un libellé hébreu ou arabe peut être une translittération de la prononciation française (Marie : מארי) et non la forme d'origine (Miryam : מרים). Candidats à relire, jamais des faits.
+- Conclusion : Wikidata ne fournit pas les graphies du pack amazigh ; pour les packs hébreu et perse, il ne sert que de piste.
+
+## Couverture du Wiktionnaire français
+- Environ 9 400 prénoms français (5 197 féminins, 3 754 masculins, 469 mixtes) d'après la catégorie « Prénoms en français ».
+- Très peu de prénoms dans les catégories turc, amazigh (chaoui) ou arabe : ces packs ne peuvent pas reposer sur le Wiktionnaire français.
+
+## Sélection : constats sur les 9 456 titres du Wiktionnaire
+- 7 042 titres ont des naissances dans l'INSEE ; 2 414 n'en ont aucune (prénoms rares ou étrangers).
+- Le Wiktionnaire contient des doublons de graphie (André / Andre, Louis / Louïs, Eric / Éric, Catherine / Cathérine) : sans regroupement, ils occupent plusieurs places du classement et comptent deux fois les mêmes naissances.
+- Classés sur 1900-2025, les prénoms de tête sont anciens (Marie, Pierre, Michel). Pour des vidéos destinées à de futurs parents, classer sur les naissances récentes (`--depuis 2000`).
+- Des prénoms très donnés n'ont aucun titre dans les catégories listées (JEAN, JOHAN, LUNA, AMIRA, ANIS…) : certains sont dans des sous-catégories d'origine, d'autres n'ont peut-être pas de page prénom.

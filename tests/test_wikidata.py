@@ -4,9 +4,12 @@ import pytest
 
 from onomalab.ingest import connecter
 from onomalab.ingest.wikidata import (
+    charger_libelles_wikidata,
     charger_prenoms_wikidata,
     charger_relations_wikidata,
+    chercher_prenoms,
     equivalents,
+    graphies,
 )
 
 FIXTURES = Path(__file__).parent / "fixtures" / "wikidata"
@@ -65,3 +68,35 @@ def test_mauvais_format(tmp_path):
     f.write_text('{"results": {}}', encoding="utf-8")
     with pytest.raises(ValueError, match="liste attendue"):
         charger_relations_wikidata(connecter(), f)
+
+
+def test_yanis_retrouve_par_forme_normalisee():
+    c = connecter()
+    charger_prenoms_wikidata(
+        c, [FIXTURES / "prenoms_exemple.json", FIXTURES / "prenoms_exemple_2.json"]
+    )
+    [yanis] = chercher_prenoms(c, "Yanis")
+    assert yanis["qid"] == "Q98842676"
+    assert yanis["genre"] == "M" and yanis["langues"] == ["grec moderne"]
+    assert yanis["ecritures"] == ["alphabet grec"]
+    assert len(chercher_prenoms(c, "Adam")) == 2  # un élément grec, un latin
+    assert chercher_prenoms(c, "Ronan")[0]["langues"] == ["irlandais"]
+
+
+def test_fusion_de_plusieurs_exports():
+    c = connecter()
+    stats = charger_prenoms_wikidata(
+        c, [FIXTURES / "prenoms_exemple.json", FIXTURES / "prenoms_exemple_2.json"]
+    )
+    assert stats["prenoms"] > 5  # 5 + ceux du second export, rien n'est écrasé
+    assert chercher_prenoms(c, "Gabriel")
+
+
+def test_graphies_sans_les_copies():
+    c = connecter()
+    stats = charger_libelles_wikidata(c, FIXTURES / "libelles_exemple.json")
+    assert stats["libelles"] == 14
+    assert graphies(c, "Alexandre") == [("ar", "ألكساندر"), ("he", "אלכסנדר")]
+    assert graphies(c, "Léa") == [("he", "לאה")]  # kab et tr sont des copies : écartés
+    assert graphies(c, "Marie", ("fa",)) == [("fa", "ماری")]
+    assert graphies(c, "Alexandre", ("kab", "tr")) == []

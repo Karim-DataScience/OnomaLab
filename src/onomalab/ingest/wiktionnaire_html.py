@@ -22,13 +22,32 @@ _BLOCS = frozenset(
 _CLASSES_IGNOREES = frozenset({"mw-editsection", "reference", "mw-cite-backlink", "noprint"})
 _PARAGRAPHES = frozenset({"p", "dd", "dt", "li"})
 _TITRE = re.compile(r"h[1-6]")
-_ETIQUETTE = re.compile(
-    r"^\(((?:nom|prénom|adjectif|verbe|adverbe|pronom|locution|interjection|symbole|particule"
-    r"|préposition|conjonction)[^()]*)\)\s*",
+_ETIQUETTE = re.compile(r"^\(([^()]{1,60})\)\s*")
+# Une parenthèse de début de paragraphe est une DATE (« (Xe siècle) », « (c. 1140) »,
+# « (Siècle à préciser) ») ou une ÉTIQUETTE d'entrée (« (Prénom) », « (Île) », « (Nom propre 2) »).
+# Un chiffre seul (« Nom propre 2 ») n'est pas une date : il faut une année ou un siècle.
+_DATE = re.compile(
+    r"\d{3,4}|\b[IVXLC]+(?:e|er|ᵉ)\b|siècle|millénaire|\bvers\b|\bc\.|préciser|quart|\bav\.|\bap\.",
     re.IGNORECASE,
 )
+_MARQUEURS_INCERTITUDE = (
+    "étymologie obscure",
+    "origine obscure",
+    "d'origine obscure",
+    "d’origine obscure",
+    "à préciser ou à vérifier",
+    "à vérifier",
+    "réf. nécessaire",
+    "probablement",
+    "peut-être",
+    "on peut le lier",
+    "controversé",
+    "selon certains",
+    "hypothèse",
+)
+_NOTE_REFERENCE = re.compile(r"\s*\[(?:\d+|réf\. nécessaire|source souhaitée)\]")
 _PLACEHOLDER = re.compile(r"^Étymologie manquante ou incomplète", re.IGNORECASE)
-_DATE_A_PRECISER = re.compile(r"\(Date à préciser\)\s*", re.IGNORECASE)
+_DATE_A_PRECISER = re.compile(r"\((?:Date|Siècle|Année|Période)s?\s+à préciser\)\s*", re.IGNORECASE)
 _CITATION = re.compile(r"^«.*»\s*—\s*\(")
 
 
@@ -119,6 +138,8 @@ def _groupes_etymologie(paragraphes: list[str]) -> tuple[list[tuple[str | None, 
             remarques.append("citation écartée")
             continue
         m = _ETIQUETTE.match(para)
+        if m and _DATE.search(m.group(1)):
+            m = None  # une date, pas une étiquette
         if m:
             groupes.append((m.group(1).strip(), [para[m.end() :]]))
         elif groupes:
@@ -161,6 +182,10 @@ def extraire_depuis_html(
             if etiquette is not None and "prénom" not in etiquette.lower():
                 continue  # entrée d'un autre type de mot (nom commun, nom de famille…)
             notes = ["texte rendu (HTML)"]
+            incertain = [m for m in _MARQUEURS_INCERTITUDE if m in texte.lower()]
+            if incertain:
+                notes.append("incertitude : " + ", ".join(incertain))
+            texte = _NOTE_REFERENCE.sub("", texte)
             if etiquette:
                 notes.append(f"entrée : {etiquette}")
             notes.extend(remarques)

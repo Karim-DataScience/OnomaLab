@@ -3,7 +3,8 @@
 Usage :
   python scripts/telecharger_echantillons_wiktionnaire.py --mode html
   python scripts/telecharger_echantillons_wiktionnaire.py --mode wikitext
-(html = texte rendu, recommandé ; wikitext = brut)
+  python scripts/telecharger_echantillons_wiktionnaire.py --liste <fichier>
+(html = texte rendu, recommandé ; reprend où il s'est arrêté : les pages déjà là sont sautées)
 Les fichiers vont dans data/raw/ (ignoré par git).
 """
 
@@ -46,13 +47,27 @@ def _url(titre: str, mode: str) -> str:
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--mode", choices=["html", "wikitext"], default="html")
-    p.add_argument("--titres", nargs="*", default=TITRES)
+    p.add_argument("--titres", nargs="*", default=None)
+    p.add_argument("--liste", type=Path, help="fichier texte, un titre par ligne")
+    p.add_argument("--limite", type=int, default=0, help="nombre maximum de pages (0 = toutes)")
     args = p.parse_args()
+    if args.liste:
+        titres = [
+            t.strip() for t in args.liste.read_text(encoding="utf-8").splitlines() if t.strip()
+        ]
+    else:
+        titres = args.titres or TITRES
+    if args.limite:
+        titres = titres[: args.limite]
     sortie = Path("data/raw") / (
         "wiktionnaire_rendu" if args.mode == "html" else "wiktionnaire_echantillons"
     )
     sortie.mkdir(parents=True, exist_ok=True)
-    for titre in args.titres:
+    for titre in titres:
+        extension = "html" if args.mode == "html" else "wikitext"
+        if (sortie / f"{titre}.{extension}").exists():
+            print(f"déjà là {titre}")
+            continue
         req = urllib.request.Request(_url(titre, args.mode), headers={"User-Agent": UA})
         try:
             with urllib.request.urlopen(req, timeout=30) as r:
