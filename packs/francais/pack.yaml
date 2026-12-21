@@ -10,7 +10,7 @@ sources:
   - id: wiktionnaire-fr
     nom: Wiktionnaire (dump frwiktionary)
     type: dictionnaire_en_ligne
-    statut: a_verifier
+    statut: verifie
     licence: "CC BY-SA 4.0 (non transposée), page Wiktionnaire:Copyright"
     notes: "Attribution et partage à l'identique (voir docs/legal.md) ; passer statut à verifie après lecture."
 notes: ""
