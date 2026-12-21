@@ -41,7 +41,7 @@ class AliasTable:
 
     @classmethod
     def from_yaml(cls, path: str | Path) -> AliasTable:
-        data = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
+        data = yaml.safe_load(Path(path).read_text(encoding="utf-8-sig")) or {}
         return cls({k: list(v or []) for k, v in data.items()})
 
     def resolve(self, name: str) -> str | None:

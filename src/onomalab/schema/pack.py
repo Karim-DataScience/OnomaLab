@@ -32,5 +32,5 @@ class PackConfig(BaseModel):
 
 
 def load_pack(path: str | Path) -> PackConfig:
-    data = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    data = yaml.safe_load(Path(path).read_text(encoding="utf-8-sig"))
     return PackConfig.model_validate(data)

@@ -16,3 +16,9 @@ def test_pack_charge(pack_id):
 def test_packs_graphie_coherents():
     for pid in ("amazigh", "hebreu", "perse"):
         assert load_pack(PACKS / pid / "pack.yaml").graphie_obligatoire
+
+
+def test_pack_avec_bom(tmp_path):
+    f = tmp_path / "pack.yaml"
+    f.write_bytes(b"\xef\xbb\xbf" + (PACKS / "turc" / "pack.yaml").read_bytes())
+    assert load_pack(f).id == "turc"

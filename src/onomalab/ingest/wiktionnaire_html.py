@@ -182,7 +182,8 @@ def extraire_depuis_html(
             if etiquette is not None and "prénom" not in etiquette.lower():
                 continue  # entrée d'un autre type de mot (nom commun, nom de famille…)
             notes = ["texte rendu (HTML)"]
-            incertain = [m for m in _MARQUEURS_INCERTITUDE if m in texte.lower()]
+            trouves = [m for m in _MARQUEURS_INCERTITUDE if m in texte.lower()]
+            incertain = [m for m in trouves if not any(m != o and m in o for o in trouves)]
             if incertain:
                 notes.append("incertitude : " + ", ".join(incertain))
             texte = _NOTE_REFERENCE.sub("", texte)
@@ -200,7 +201,7 @@ def extraire_depuis_html(
                     auteur="Contributeurs du Wiktionnaire",
                     annee=annee,
                     page=titre,
-                    licence="CC BY-SA (version à confirmer)",
+                    licence="CC BY-SA 4.0",
                     notes=" ; ".join(notes),
                     fiable=True,
                 )

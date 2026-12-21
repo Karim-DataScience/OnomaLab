@@ -146,4 +146,12 @@ def test_marqueurs_d_incertitude_et_notes_de_reference():
         "(information à préciser ou à vérifier)."
     )
     assert "[1]" not in e.texte and "(information à préciser ou à vérifier)." in e.texte
-    assert "incertitude : à préciser ou à vérifier, à vérifier, probablement" in e.notes
+    assert "incertitude : à préciser ou à vérifier, probablement" in e.notes
+
+
+def test_resume_qualite_dans_l_apercu(tmp_path, capsys):
+    (tmp_path / "Alexandre.html").write_text(PAGE, encoding="utf-8")
+    (tmp_path / "Claude.html").write_text(INCERTAIN, encoding="utf-8")
+    main(["--source", str(tmp_path), "--format", "html", "--apercu"])
+    sortie = capsys.readouterr().out
+    assert "Avec glose « … » : 1 | courts (< 80 car.) : 0 | incertains : 1" in sortie

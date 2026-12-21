@@ -148,7 +148,11 @@ def chercher(
     pack: str | None = None,
     variantes: tuple[str, ...] | list[str] = (),
 ) -> list[Extrait]:
-    """Récupération exacte sur la forme normalisée, avec variantes (alias) optionnelles."""
+    """Récupération sur la forme normalisée, avec variantes (alias) optionnelles.
+
+    Les extraits dont le titre est EXACTEMENT `prenom` (accents compris) passent en premier :
+    « Clément » avant « Clement » (page d'un nom anglais), « Chloé » avant « Chloe ».
+    """
     cles = sorted({normalize_name(x) for x in (prenom, *variantes)} - {""})
     if not cles:
         return []
@@ -159,7 +163,8 @@ def chercher(
     if pack is not None:
         requete += " AND pack = ?"
         params.append(pack)
-    requete += " ORDER BY source_id, extrait_id"
+    requete += " ORDER BY (prenom = ?) DESC, source_id, extrait_id"
+    params.append(prenom)
     colonnes = [c for c in _COLONNES if c != "prenom_norm"]
     return [
         Extrait(**dict(zip(colonnes, ligne, strict=True)))

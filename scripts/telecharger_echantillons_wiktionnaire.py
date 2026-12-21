@@ -53,7 +53,7 @@ def main() -> None:
     args = p.parse_args()
     if args.liste:
         titres = [
-            t.strip() for t in args.liste.read_text(encoding="utf-8").splitlines() if t.strip()
+            t.strip() for t in args.liste.read_text(encoding="utf-8-sig").splitlines() if t.strip()
         ]
     else:
         titres = args.titres or TITRES

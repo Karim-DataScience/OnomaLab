@@ -139,3 +139,9 @@ def test_cli_avec_manquants(tmp_path):
         ]
     )
     assert sortie.read_text(encoding="utf-8").splitlines() == ["Jean", "Alex"]
+
+
+def test_fichier_ecrit_par_powershell_avec_bom(tmp_path):
+    f = tmp_path / "t.json"
+    f.write_bytes(b"\xef\xbb\xbf" + json.dumps([{"titre": "Léa", "genre": "F"}]).encode("utf-8"))
+    assert lire_titres(f)[0]["titre"] == "Léa"

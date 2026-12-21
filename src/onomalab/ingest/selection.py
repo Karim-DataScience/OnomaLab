@@ -22,7 +22,7 @@ from onomalab.normalize import normalize_name
 
 def lire_titres(chemin: str | Path) -> list[dict]:
     """Liste [{"titre", "genre", "categorie"}] écrite par scripts/lister_prenoms_wiktionnaire.py."""
-    donnees = json.loads(Path(chemin).read_text(encoding="utf-8"))
+    donnees = json.loads(Path(chemin).read_text(encoding="utf-8-sig"))
     if not isinstance(donnees, list) or any("titre" not in d for d in donnees):
         raise ValueError(f"{Path(chemin).name} : liste de {{'titre': ..., 'genre': ...}} attendue")
     fusion: dict[str, dict] = {}

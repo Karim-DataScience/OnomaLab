@@ -11,6 +11,6 @@ sources:
     nom: Wiktionnaire (dump frwiktionary)
     type: dictionnaire_en_ligne
     statut: a_verifier
-    licence: "CC BY-SA (version à confirmer)"
-    notes: "Attribution et partage à l'identique à respecter."
+    licence: "CC BY-SA 4.0 (non transposée), page Wiktionnaire:Copyright"
+    notes: "Attribution et partage à l'identique (voir docs/legal.md) ; passer statut à verifie après lecture."
 notes: ""

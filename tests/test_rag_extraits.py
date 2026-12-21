@@ -121,3 +121,17 @@ def test_extraits_non_fiables_jamais_indexes():
     assert n == 1
     assert chercher(con, "Leo") == []
     assert chercher(con, "Yanis")[0].fiable
+
+
+def test_titre_exact_passe_en_premier():
+    con = connecter()
+    indexer_extraits(
+        con,
+        [
+            _extrait("Clement", "Nom anglais."),
+            _extrait("Clément", "Du latin Clemens."),
+        ],
+        _pack(),
+    )
+    assert [e.prenom for e in chercher(con, "Clément")] == ["Clément", "Clement"]
+    assert [e.prenom for e in chercher(con, "Clement")] == ["Clement", "Clément"]

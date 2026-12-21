@@ -190,7 +190,7 @@ def extraire_extraits(
                 auteur="Contributeurs du Wiktionnaire",
                 annee=annee,
                 page=titre,
-                licence="CC BY-SA (version à confirmer)",
+                licence="CC BY-SA 4.0",
                 notes=notes,
                 fiable=fiable,
             )
@@ -224,7 +224,7 @@ def iterer_echantillons(
     dossier: str | Path, extension: str = "wikitext"
 ) -> Iterator[tuple[str, str]]:
     for f in sorted(Path(dossier).glob(f"*.{extension}")):
-        yield f.stem, f.read_text(encoding="utf-8")
+        yield f.stem, f.read_text(encoding="utf-8-sig")
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -263,7 +263,15 @@ def main(argv: list[str] | None = None) -> None:
         if args.limite and len(extraits) >= args.limite:
             break
     non_fiables = sum(1 for e in extraits if not e.fiable)
+    glose = re.compile(r"«[^»]{2,}»")
+    avec_glose = sum(1 for e in extraits if glose.search(e.texte))
+    courts = sum(1 for e in extraits if len(e.texte) < 80)
+    incertains = sum(1 for e in extraits if "incertitude" in e.notes)
     print(f"Pages lues : {pages} | extraits : {len(extraits)} | non fiables : {non_fiables}")
+    print(
+        f"Avec glose « … » : {avec_glose} | courts (< 80 car.) : {courts} | "
+        f"incertains : {incertains}"
+    )
 
     if args.apercu:
         for e in extraits:

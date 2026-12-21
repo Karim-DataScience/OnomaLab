@@ -18,6 +18,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), ver
 - Sélection : graphies d'un même prénom regroupées (André/Andre, Louis/Louïs : naissances comptées une fois), option `--depuis` (naissances récentes) et `--avec-manquants` (prénoms très donnés sans titre).
 - Liste du Wiktionnaire : sous-catégories d'origine (arabes, anglais, grecs…) en plus des trois catégories de genre.
 - Voie HTML : étiquettes d'entrée généralisées (« (Île) », « (Nom propre 2) »), marqueurs « à préciser » retirés, renvois `[1]` retirés, marqueurs d'incertitude (« étymologie obscure », « à vérifier »…) consignés dans `notes`.
+- Lecture tolérante au BOM (fichiers écrits par PowerShell 5.1), doublons retirés dans les marqueurs d'incertitude, résumé de qualité dans l'aperçu (glose, extraits courts, incertains), titre exact en premier dans `chercher`.
+- Licence du Wiktionnaire relevée sur sa page Copyright : CC BY-SA 4.0 non transposée.
 ### Validation
 - Parseur wikitext : essai sur 10 vraies pages, phrases tronquées (« Du, emprunté au. ») ; conservé uniquement avec le blocage `fiable`.
 - Voie HTML : validée sur 10 vraies pages du Wiktionnaire (9 prénoms, 1 témoin négatif).

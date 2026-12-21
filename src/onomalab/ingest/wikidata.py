@@ -41,7 +41,7 @@ def _lire(chemin: str | Path | list[str | Path]) -> list[dict]:
     chemins = chemin if isinstance(chemin, list) else [chemin]
     lignes: list[dict] = []
     for c in chemins:
-        donnees = json.loads(Path(c).read_text(encoding="utf-8"))
+        donnees = json.loads(Path(c).read_text(encoding="utf-8-sig"))
         if not isinstance(donnees, list):
             raise ValueError(
                 f"{Path(c).name} : liste attendue (export « JSON fichier » du service de requêtes)"
