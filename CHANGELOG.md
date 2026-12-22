@@ -2,6 +2,17 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions sémantiques.
 
+## [0.5.0] - À dater au tag
+### Ajouté
+- Génération de fiches (`onomalab-fiche`) avec Ollama, LM Studio, OpenAI ou tout serveur compatible ; commandes `--lister` et `--dry-run`.
+- Contexte assemblé par le code (genre et popularité INSEE, extraits, titre exact en premier) ; le modèle ne cite que des identifiants d'extraits.
+- Refus plutôt qu'invention : « non attesté » sans extrait au titre exact, origine absente ou genre inconnu ; confiance `debattu` imposée par le code si un extrait est incertain.
+- Nouvelle tentative avec la liste des problèmes quand une fiche échoue aux contrôles ; journal JSONL des exécutions.
+### Modifié
+- `signification` devient optionnelle dans `FichePrenom` (absente des sources : `null` et alerte).
+### Remarque
+- Clients testés contre un faux serveur local uniquement ; à valider sur de vrais fournisseurs.
+
 ## [0.4.0] - À dater au tag
 ### Ajouté
 - `Extrait` et index DuckDB des extraits citables (`indexer_extraits`, `chercher`, `textes_par_id`).

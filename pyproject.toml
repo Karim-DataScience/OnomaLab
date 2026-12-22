@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "onomalab"
-version = "0.4.0"
+version = "0.5.0"
 description = "RAG à entrées structurées pour produire des vidéos sourcées sur l'origine et le sens des prénoms."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -22,6 +22,8 @@ dev = ["pytest>=8", "ruff>=0.5", "pre-commit>=3.7"]
 onomalab-insee = "onomalab.ingest.insee:main"
 onomalab-wikt = "onomalab.ingest.wiktionnaire:main"
 onomalab-wikidata = "onomalab.ingest.wikidata:main"
+onomalab-selection = "onomalab.ingest.selection:main"
+onomalab-fiche = "onomalab.generate.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -40,3 +42,4 @@ select = ["E", "F", "I", "UP", "B"]
 [tool.ruff.lint.per-file-ignores]
 "tests/test_wiktionnaire.py" = ["E501"]
 "tests/test_wiktionnaire_html.py" = ["E501"]
+"src/onomalab/generate/pipeline.py" = ["E501"]  # texte du prompt

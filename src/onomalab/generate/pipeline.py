@@ -1,0 +1,253 @@
+"""Génération d'une fiche prénom : contexte -> modèle -> validation -> contrôles qualité.
+
+Le modèle ne produit que le bloc éditorial et désigne ses sources par identifiant d'extrait.
+Le code reconstruit les sources, injecte les chiffres, impose la confiance quand un extrait est
+incertain, puis `verifier_fiche` décide. Une fiche qui ne passe pas n'est jamais renvoyée.
+"""
+
+from __future__ import annotations
+
+import json
+import time
+import uuid
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from pathlib import Path
+
+import duckdb
+from pydantic import BaseModel, Field, ValidationError
+
+from onomalab import __version__
+from onomalab.generate.contexte import ContexteFiche, construire_contexte, incertitude_de
+from onomalab.generate.llm import ClientLLM, ErreurLLM, aplatir_schema, extraire_json
+from onomalab.qa.checks import verifier_fiche
+from onomalab.rag.extraits import textes_par_id
+from onomalab.schema.fiche import Affirmation, Confiance, FichePrenom
+
+PROMPT_VERSION = "fiche-v1"
+
+PROMPT_SYSTEME = """Tu rédiges des fiches sur l'origine et le sens d'un prénom pour une vidéo courte.
+
+RÈGLES ABSOLUES
+1. Utilise UNIQUEMENT les extraits fournis. Rien de ce que tu « sais » par ailleurs.
+2. Chaque affirmation cite au moins un extrait par son identifiant (extrait_ids).
+3. Reformule toujours dans un style vivant. Ne recopie jamais plus de 8 mots consécutifs d'un extrait.
+4. Si les extraits ne disent pas ce que le prénom signifie, mets "signification" à null. Ne la déduis pas.
+5. Si les extraits ne disent rien de l'origine, mets "origine" à null.
+6. "anecdote" : seulement si un extrait en contient une ; sinon null. N'invente rien.
+7. Si un extrait porte un champ "incertitude", la confiance est "debattu" et tu présentes les hypothèses comme des hypothèses.
+8. N'utilise que les extraits dont "titre_exact" est true comme source d'origine ou de signification. Les autres concernent une graphie voisine : ne les cite pas.
+9. N'écris aucun chiffre (dates, effectifs) qui ne soit pas dans un extrait.
+10. "accroche_hook" : 11 mots maximum, accrocheuse, sans fait inventé.
+11. Confiance : "atteste" (les extraits l'affirment), "debattu" (hypothèses ou désaccord), "tradition_populaire" (étymologie populaire).
+
+SORTIE : un objet JSON, rien d'autre, conforme au schéma demandé."""
+
+
+class AffirmationLLM(BaseModel):
+    texte: str = Field(..., min_length=1)
+    extrait_ids: list[str] = Field(..., min_length=1)
+    confiance: Confiance
+
+
+class SortieLLM(BaseModel):
+    origine: AffirmationLLM | None
+    signification: AffirmationLLM | None
+    anecdote: AffirmationLLM | None
+    accroche_hook: str = Field(..., min_length=1)
+    alertes: list[str] = Field(default_factory=list)
+
+
+class ErreurSortie(Exception):
+    """La sortie du modèle est valide en JSON mais inutilisable (source inconnue, etc.)."""
+
+
+@dataclass
+class ResultatFiche:
+    prenom: str
+    fiche: FichePrenom | None
+    problemes: list[str] = field(default_factory=list)
+    tentatives: int = 0
+    raison: str | None = None
+    duree_s: float = 0.0
+
+    @property
+    def ok(self) -> bool:
+        return self.fiche is not None
+
+
+def construire_messages(ctx: ContexteFiche) -> list[dict[str, str]]:
+    extraits = [
+        {
+            "id": e.extrait_id,
+            "titre": e.prenom,
+            "titre_exact": e in ctx.exacts(),
+            "texte": e.texte,
+            **({"incertitude": inc} if (inc := incertitude_de(e)) else {}),
+        }
+        for e in ctx.extraits
+    ]
+    demande = {"prenom": ctx.prenom, "genre": ctx.genre, "extraits": extraits}
+    return [
+        {"role": "system", "content": PROMPT_SYSTEME},
+        {"role": "user", "content": json.dumps(demande, ensure_ascii=False, indent=1)},
+    ]
+
+
+def schema_sortie() -> dict:
+    return aplatir_schema(SortieLLM.model_json_schema())
+
+
+def construire_fiche(ctx: ContexteFiche, sortie: SortieLLM) -> FichePrenom:
+    par_id = {e.extrait_id: e for e in ctx.extraits}
+    exacts = {e.extrait_id for e in ctx.exacts()}
+    incertitudes: list[str] = []
+
+    def convertir(nom: str, a: AffirmationLLM | None) -> Affirmation | None:
+        if a is None:
+            return None
+        inconnus = [i for i in a.extrait_ids if i not in par_id]
+        if inconnus:
+            raise ErreurSortie(
+                f"{nom} : identifiants d'extrait inconnus {inconnus} ; valides : {sorted(par_id)}"
+            )
+        cites = [par_id[i] for i in dict.fromkeys(a.extrait_ids)]
+        if nom in {"origine", "signification"} and not any(c.extrait_id in exacts for c in cites):
+            raise ErreurSortie(f"{nom} : cite uniquement des extraits dont titre_exact est false")
+        confiance = a.confiance
+        doutes = [d for c in cites if (d := incertitude_de(c))]
+        if doutes:
+            confiance = "debattu"
+            incertitudes.extend(doutes)
+        return Affirmation(
+            texte=a.texte, sources=[c.vers_source() for c in cites], confiance=confiance
+        )
+
+    origine = convertir("origine", sortie.origine)
+    if origine is None:
+        raise ErreurSortie("origine absente")
+    signification = convertir("signification", sortie.signification)
+    anecdote = convertir("anecdote", sortie.anecdote)
+
+    alertes = list(sortie.alertes)
+    sources_utilisees = {
+        (s.livre, s.auteur) for a in (origine, signification, anecdote) if a for s in a.sources
+    }
+    if len(sources_utilisees) == 1:
+        alertes.append(f"source unique : {next(iter(sources_utilisees))[0]} (à recouper)")
+    if signification is None:
+        alertes.append("signification non attestée dans les sources")
+    if incertitudes:
+        alertes.append("sources incertaines : " + ", ".join(dict.fromkeys(incertitudes)))
+
+    return FichePrenom(
+        prenom=ctx.prenom,
+        genre=ctx.genre,  # type: ignore[arg-type]
+        packs=ctx.packs,  # type: ignore[arg-type]
+        origine=origine,
+        signification=signification,
+        anecdote=anecdote,
+        accroche_hook=sortie.accroche_hook,
+        popularite=ctx.popularite,
+        alertes=list(dict.fromkeys(alertes)),
+    )
+
+
+def _resume_validation(e: ValidationError) -> str:
+    return "; ".join(f"{'.'.join(str(x) for x in err['loc'])} : {err['msg']}" for err in e.errors())
+
+
+class Journal:
+    """Journal des exécutions (JSONL) : modèle, version du prompt, extraits, résultat."""
+
+    def __init__(self, chemin: str | Path):
+        self.chemin = Path(chemin)
+
+    def ecrire(self, enregistrement: dict) -> None:
+        self.chemin.parent.mkdir(parents=True, exist_ok=True)
+        with self.chemin.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(enregistrement, ensure_ascii=False) + "\n")
+
+
+def produire_fiche(
+    con: duckdb.DuckDBPyConnection,
+    prenom: str,
+    client: ClientLLM,
+    *,
+    packs: tuple[str, ...] = ("francais",),
+    essais: int = 3,
+    journal: Journal | None = None,
+) -> ResultatFiche:
+    debut = time.monotonic()
+    ctx = construire_contexte(con, prenom, packs)
+    resultat = _generer(ctx, client, essais)
+    resultat.duree_s = round(time.monotonic() - debut, 2)
+    if journal is not None:
+        journal.ecrire(
+            {
+                "run_id": uuid.uuid4().hex[:8],
+                "date": datetime.now(UTC).isoformat(timespec="seconds"),
+                "prenom": prenom,
+                "fournisseur": client.fournisseur,
+                "modele": client.modele,
+                "prompt": PROMPT_VERSION,
+                "onomalab": __version__,
+                "extraits": [e.extrait_id for e in ctx.extraits],
+                "ok": resultat.ok,
+                "tentatives": resultat.tentatives,
+                "raison": resultat.raison,
+                "problemes": resultat.problemes,
+                "duree_s": resultat.duree_s,
+            }
+        )
+    return resultat
+
+
+def _generer(ctx: ContexteFiche, client: ClientLLM, essais: int) -> ResultatFiche:
+    if not ctx.extraits:
+        return ResultatFiche(ctx.prenom, None, raison="non attesté : aucun extrait indexé")
+    if not ctx.exacts():
+        return ResultatFiche(
+            ctx.prenom,
+            None,
+            raison="non attesté : aucun extrait au titre exact (graphies voisines)",
+        )
+    if ctx.genre is None:
+        return ResultatFiche(ctx.prenom, None, raison="genre inconnu : absent du fichier INSEE")
+
+    messages = construire_messages(ctx)
+    schema = schema_sortie()
+    textes = textes_par_id(ctx.extraits)
+    problemes: list[str] = []
+    for essai in range(1, essais + 1):
+        brut = ""
+        try:
+            brut = client.generer(messages, schema)
+            sortie = SortieLLM.model_validate(extraire_json(brut))
+            if sortie.origine is None:
+                return ResultatFiche(
+                    ctx.prenom, None, tentatives=essai, raison="non attesté : origine absente"
+                )
+            fiche = construire_fiche(ctx, sortie)
+            problemes = verifier_fiche(fiche, textes)
+            if not problemes:
+                return ResultatFiche(ctx.prenom, fiche, tentatives=essai)
+        except ErreurLLM as e:
+            problemes = [str(e)]
+            if "connexion impossible" in str(e) or str(e).startswith("HTTP"):
+                return ResultatFiche(ctx.prenom, None, problemes, essai, "fournisseur en erreur")
+        except ValidationError as e:
+            problemes = [_resume_validation(e)]
+        except ErreurSortie as e:
+            problemes = [str(e)]
+        messages = [
+            *messages,
+            {"role": "assistant", "content": brut or "(réponse vide)"},
+            {
+                "role": "user",
+                "content": "Ta réponse est refusée : "
+                + " | ".join(problemes)
+                + ". Corrige et renvoie uniquement le JSON complet.",
+            },
+        ]
+    return ResultatFiche(ctx.prenom, None, problemes, essais, "contrôles non satisfaits")

@@ -56,7 +56,7 @@ class FichePrenom(BaseModel):
 
     # Bloc éditorial (LLM)
     origine: Affirmation
-    signification: Affirmation
+    signification: Affirmation | None = None  # None : non attestée dans les sources
     anecdote: Affirmation | None = None
     accroche_hook: str = Field(..., min_length=1)
 

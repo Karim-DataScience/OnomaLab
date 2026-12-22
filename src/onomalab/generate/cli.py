@@ -1,0 +1,79 @@
+"""Commande `onomalab-fiche` : génère des fiches avec le fournisseur de modèle de ton choix."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+from onomalab.console import utf8_stdout
+from onomalab.generate.contexte import construire_contexte
+from onomalab.generate.llm import MODES_JSON, ErreurLLM, creer_client
+from onomalab.generate.pipeline import Journal, construire_messages, produire_fiche
+from onomalab.ingest.insee import connecter
+
+
+def main(argv: list[str] | None = None) -> None:
+    utf8_stdout()
+    p = argparse.ArgumentParser(description="Génère des fiches prénoms sourcées")
+    p.add_argument("--prenom", nargs="*", default=[], help="un ou plusieurs prénoms (titre exact)")
+    p.add_argument("--fournisseur", choices=["ollama", "lmstudio", "openai", "compatible"])
+    p.add_argument("--modele", help="nom du modèle (voir --lister)")
+    p.add_argument("--url", help="URL du serveur (défauts : Ollama 11434, LM Studio 1234, OpenAI)")
+    p.add_argument("--mode-json", choices=MODES_JSON, help="contrainte JSON demandée au serveur")
+    p.add_argument("--cle-env", default="OPENAI_API_KEY", help="variable d'environnement de la clé")
+    p.add_argument("--lister", action="store_true", help="liste les modèles du fournisseur")
+    p.add_argument(
+        "--dry-run", action="store_true", help="affiche le prompt sans appeler le modèle"
+    )
+    p.add_argument("--essais", type=int, default=3)
+    p.add_argument("--delai", type=float, default=300.0, help="délai maximal par appel (secondes)")
+    p.add_argument("--db", type=Path, default=Path("data/processed/onomalab.duckdb"))
+    p.add_argument("--sortie", type=Path, default=Path("data/processed/fiches"))
+    p.add_argument("--journal", type=Path, default=Path("data/processed/runs/runs.jsonl"))
+    args = p.parse_args(argv)
+
+    if args.dry_run:
+        con = connecter(args.db)
+        for prenom in args.prenom:
+            ctx = construire_contexte(con, prenom)
+            print(f"=== {prenom} (genre : {ctx.genre}, extraits : {len(ctx.extraits)}) ===")
+            for m in construire_messages(ctx):
+                print(f"[{m['role']}]\n{m['content']}\n")
+        con.close()
+        return
+
+    if not args.fournisseur or (not args.modele and not args.lister):
+        p.error("--fournisseur et --modele sont obligatoires (ou --lister)")
+    try:
+        client = creer_client(
+            args.fournisseur, args.modele or "?", args.url, args.mode_json, args.cle_env, args.delai
+        )
+        if args.lister:
+            for nom in client.lister_modeles():
+                print(nom)
+            return
+    except (ErreurLLM, ValueError) as e:
+        p.exit(2, f"Erreur : {e}\n")
+
+    con = connecter(args.db)
+    args.sortie.mkdir(parents=True, exist_ok=True)
+    journal = Journal(args.journal)
+    ok = 0
+    for prenom in args.prenom:
+        res = produire_fiche(con, prenom, client, essais=args.essais, journal=journal)
+        if res.ok:
+            ok += 1
+            (args.sortie / f"{prenom}.json").write_text(
+                res.fiche.model_dump_json(indent=1, exclude_none=True), encoding="utf-8"
+            )
+            alertes = f" | alertes : {'; '.join(res.fiche.alertes)}" if res.fiche.alertes else ""
+            print(f"OK   {prenom} ({res.tentatives} essai(s), {res.duree_s} s){alertes}")
+        else:
+            detail = res.raison or ""
+            if res.problemes:
+                detail += " : " + " | ".join(res.problemes)
+            print(f"REFUSÉ {prenom} ({res.tentatives} essai(s)) {detail}")
+    print(f"\n{ok}/{len(args.prenom)} fiches écrites dans {args.sortie}")
+    print(json.dumps({"journal": str(args.journal)}, ensure_ascii=False))
+    con.close()
