@@ -189,19 +189,48 @@ def test_graphie_voisine_seule_refusee(tmp_path):
     assert not res.ok and "titre exact" in res.raison and llm.appels == []
 
 
-def test_origine_absente_est_un_refus_propre(tmp_path):
+def test_origine_nulle_refusee_par_le_schema(tmp_path):
     con = _base(tmp_path)
     vide = json.dumps(
-        {
-            "origine": None,
-            "signification": None,
-            "anecdote": None,
-            "accroche_hook": "x",
-            "alertes": [],
-        }
+        {"origine": None, "signification": None, "anecdote": None, "accroche_hook": "x"}
     )
-    res = produire_fiche(con, "Alexandre", FauxLLM(vide))
-    assert not res.ok and res.raison == "non attesté : origine absente" and res.tentatives == 1
+    llm = FauxLLM(vide, reponse())
+    res = produire_fiche(con, "Alexandre", llm)
+    assert res.ok and res.tentatives == 2  # le modèle doit rédiger l'origine
+    assert "origine" in llm.appels[1][-1]["content"]
+
+
+def test_identifiants_retires_des_textes(tmp_path):
+    con = _base(tmp_path)
+    texte = f"Issu du latin Alexander ({ID_ALEX}) , il vient du grec ancien {ID_ALEX}."
+    res = produire_fiche(con, "Alexandre", FauxLLM(reponse(texte=texte)))
+    assert res.ok
+    assert res.fiche.origine.texte == "Issu du latin Alexander, il vient du grec ancien."
+    assert "wiktionnaire-fr" not in res.fiche.origine.texte
+
+
+def test_accroche_banale_refusee_puis_corrigee(tmp_path):
+    con = _base(tmp_path)
+    llm = FauxLLM(reponse(hook="Découvrez le prénom Alexandre"), reponse())
+    res = produire_fiche(con, "Alexandre", llm)
+    assert res.ok and res.tentatives == 2
+    assert "accroche banale" in llm.appels[1][-1]["content"]
+
+
+def test_tokens_et_brut_dans_le_journal(tmp_path):
+    con = _base(tmp_path)
+    journal = Journal(tmp_path / "runs.jsonl")
+
+    class Compteur(FauxLLM):
+        dernier_usage = {"prompt": 100, "completion": 42}
+
+    ok = produire_fiche(con, "Alexandre", Compteur(reponse()), journal=journal)
+    assert ok.tokens_sortie == 42
+    echec = produire_fiche(con, "Alexandre", Compteur("pas du json"), essais=2, journal=journal)
+    assert echec.tokens_sortie == 84
+    lignes = [json.loads(x) for x in (tmp_path / "runs.jsonl").read_text("utf-8").splitlines()]
+    assert lignes[0]["tokens_sortie"] == 42 and "brut" not in lignes[0]
+    assert lignes[1]["brut"] == "pas du json"
 
 
 def test_cite_une_graphie_voisine_refuse(tmp_path):
@@ -237,7 +266,7 @@ def test_journal(tmp_path):
     journal = Journal(tmp_path / "runs" / "runs.jsonl")
     produire_fiche(con, "Alexandre", FauxLLM(reponse()), journal=journal)
     ligne = json.loads((tmp_path / "runs" / "runs.jsonl").read_text(encoding="utf-8"))
-    assert ligne["ok"] and ligne["modele"] == "faux-1" and ligne["prompt"] == "fiche-v1"
+    assert ligne["ok"] and ligne["modele"] == "faux-1" and ligne["prompt"] == "fiche-v2"
     assert ligne["extraits"] == [ID_ALEX]
 
 
@@ -275,6 +304,8 @@ class _Serveur:
     def __init__(self, contenu):
         self.requetes = []
         self.statut = 200
+        self.fin = "stop"
+        self.raisonnement = None
         outer = self
 
         class H(BaseHTTPRequestHandler):
@@ -292,9 +323,19 @@ class _Serveur:
                     (self.path, json.loads(self.rfile.read(n)), dict(self.headers))
                 )
                 if self.path.endswith("/api/chat"):
-                    self._repondre({"message": {"content": contenu}})
+                    self._repondre(
+                        {"message": {"content": contenu}, "done_reason": outer.fin, "eval_count": 7}
+                    )
                 else:
-                    self._repondre({"choices": [{"message": {"content": contenu}}]})
+                    message = {"content": contenu}
+                    if outer.raisonnement:
+                        message = {"content": "", "reasoning_content": outer.raisonnement}
+                    self._repondre(
+                        {
+                            "choices": [{"message": message, "finish_reason": outer.fin}],
+                            "usage": {"prompt_tokens": 50, "completion_tokens": 7},
+                        }
+                    )
 
             def do_GET(self):
                 outer.requetes.append((self.path, None, dict(self.headers)))
@@ -319,6 +360,16 @@ def serveur():
     s = _Serveur(reponse())
     yield s
     s.fermer()
+
+
+def test_max_tokens_et_usage(serveur):
+    c = creer_client("ollama", "m", serveur.url, max_tokens=300)
+    c.generer([{"role": "user", "content": "x"}])
+    assert serveur.requetes[-1][1]["options"]["num_predict"] == 300
+    c = creer_client("lmstudio", "m", serveur.url + "/v1", max_tokens=250)
+    c.generer([{"role": "user", "content": "x"}])
+    assert serveur.requetes[-1][1]["max_tokens"] == 250
+    assert c.dernier_usage == {"prompt": 50, "completion": 7, "fin": "stop"}
 
 
 def test_client_ollama(serveur):
@@ -402,3 +453,38 @@ def test_cli_de_bout_en_bout(tmp_path, capsys, serveur):
 def test_cli_lister(capsys, serveur):
     main(["--fournisseur", "lmstudio", "--url", serveur.url + "/v1", "--lister"])
     assert "google/gemma-4-12b-qat" in capsys.readouterr().out
+
+
+def test_reponse_tronquee_detectee(serveur):
+    serveur.fin = "length"
+    for c in (
+        creer_client("lmstudio", "m", serveur.url + "/v1", max_tokens=800),
+        creer_client("ollama", "m", serveur.url, max_tokens=800),
+    ):
+        with pytest.raises(ErreurLLM, match="tronquée"):
+            c.generer([{"role": "user", "content": "x"}])
+        assert c.dernier_usage["completion"] == 7
+
+
+def test_raisonnement_seul_detecte(serveur):
+    serveur.raisonnement = "Je réfléchis longuement..."
+    c = creer_client("lmstudio", "m", serveur.url + "/v1")
+    with pytest.raises(ErreurLLM, match="raisonnement"):
+        c.generer([{"role": "user", "content": "x"}])
+
+
+def test_pipeline_s_arrete_net_si_tronque(tmp_path, serveur):
+    serveur.fin = "length"
+    con = _base(tmp_path)
+    c = creer_client("lmstudio", "m", serveur.url + "/v1", max_tokens=800)
+    res = produire_fiche(con, "Alexandre", c, essais=3)
+    assert not res.ok and res.tentatives == 1  # réessayer ne changerait rien
+    assert res.raison == "réponse tronquée ou vide" and res.tokens_sortie == 7
+
+
+def test_sans_raisonnement_ollama_seulement(serveur):
+    c = creer_client("ollama", "m", serveur.url, sans_raisonnement=True)
+    c.generer([{"role": "user", "content": "x"}])
+    assert serveur.requetes[-1][1]["think"] is False
+    with pytest.raises(ValueError, match="Ollama"):
+        creer_client("lmstudio", "m", sans_raisonnement=True)

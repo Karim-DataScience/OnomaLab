@@ -16,7 +16,7 @@ import os
 import re
 import urllib.error
 import urllib.request
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 URL_OLLAMA = "http://localhost:11434"
@@ -27,6 +27,13 @@ MODES_JSON = ("json_schema", "json_object", "aucun")
 
 class ErreurLLM(Exception):
     """Fournisseur injoignable, réponse HTTP en erreur ou réponse inexploitable."""
+
+
+MESSAGE_TRONQUE = (
+    "réponse tronquée : le plafond de tokens a été atteint avant la fin du JSON. "
+    "Un modèle à raisonnement dépense ses tokens à réfléchir : augmenter --max-tokens, "
+    "choisir un modèle sans raisonnement, ou --sans-raisonnement (Ollama)"
+)
 
 
 class ClientLLM(Protocol):
@@ -69,7 +76,10 @@ class ClientOllama:
     url: str = URL_OLLAMA
     temperature: float = 0.2
     delai: float = 300.0
+    max_tokens: int | None = None
+    sans_raisonnement: bool = False
     fournisseur: str = "ollama"
+    dernier_usage: dict | None = field(default=None, repr=False)
 
     def generer(self, messages: list[dict[str, str]], schema: dict | None = None) -> str:
         charge: dict[str, Any] = {
@@ -80,7 +90,18 @@ class ClientOllama:
         }
         if schema is not None:
             charge["format"] = schema
+        if self.max_tokens:
+            charge["options"]["num_predict"] = self.max_tokens
+        if self.sans_raisonnement:
+            charge["think"] = False
         data = _requete(f"{self.url.rstrip('/')}/api/chat", charge, delai=self.delai)
+        self.dernier_usage = {
+            "prompt": data.get("prompt_eval_count"),
+            "completion": data.get("eval_count"),
+            "fin": data.get("done_reason"),
+        }
+        if data.get("done_reason") == "length":
+            raise ErreurLLM(MESSAGE_TRONQUE)
         try:
             return data["message"]["content"]
         except (KeyError, TypeError) as e:
@@ -99,7 +120,9 @@ class ClientOpenAICompatible:
     mode_json: str = "json_schema"
     temperature: float = 0.2
     delai: float = 300.0
+    max_tokens: int | None = None
     fournisseur: str = "compatible"
+    dernier_usage: dict | None = field(default=None, repr=False)
 
     def _entetes(self) -> dict[str, str]:
         return {"Authorization": f"Bearer {self.cle}"} if self.cle else {}
@@ -117,13 +140,31 @@ class ClientOpenAICompatible:
             }
         elif self.mode_json == "json_object":
             charge["response_format"] = {"type": "json_object"}
+        if self.max_tokens:
+            charge["max_tokens"] = self.max_tokens
         data = _requete(
             f"{self.url.rstrip('/')}/chat/completions", charge, self._entetes(), self.delai
         )
+        usage = data.get("usage") or {}
         try:
-            return data["choices"][0]["message"]["content"]
+            choix = data["choices"][0]
+            message = choix["message"]
         except (KeyError, IndexError, TypeError) as e:
             raise ErreurLLM(f"réponse inattendue : {str(data)[:200]}") from e
+        fin = choix.get("finish_reason")
+        self.dernier_usage = {
+            "prompt": usage.get("prompt_tokens"),
+            "completion": usage.get("completion_tokens"),
+            "fin": fin,
+        }
+        if fin == "length":
+            raise ErreurLLM(MESSAGE_TRONQUE)
+        contenu = message.get("content") or ""
+        if not contenu.strip() and message.get("reasoning_content"):
+            raise ErreurLLM(
+                "réponse vide : le modèle n'a renvoyé que son raisonnement (reasoning_content)"
+            )
+        return contenu
 
     def lister_modeles(self) -> list[str]:
         data = _requete(f"{self.url.rstrip('/')}/models", entetes=self._entetes(), delai=30)
@@ -137,15 +178,28 @@ def creer_client(
     mode_json: str | None = None,
     cle_env: str = "OPENAI_API_KEY",
     delai: float = 300.0,
+    max_tokens: int | None = None,
+    sans_raisonnement: bool = False,
 ) -> ClientLLM:
     if mode_json is not None and mode_json not in MODES_JSON:
         raise ValueError(f"mode JSON inconnu : {mode_json!r} (attendu : {', '.join(MODES_JSON)})")
+    if sans_raisonnement and fournisseur != "ollama":
+        raise ValueError(
+            "--sans-raisonnement n'est géré que pour Ollama ; pour LM Studio, régler le "
+            "raisonnement du modèle dans son interface"
+        )
     if fournisseur == "ollama":
-        return ClientOllama(modele=modele, url=url or URL_OLLAMA, delai=delai)
+        return ClientOllama(
+            modele=modele,
+            url=url or URL_OLLAMA,
+            delai=delai,
+            max_tokens=max_tokens,
+            sans_raisonnement=sans_raisonnement,
+        )
     if fournisseur == "lmstudio":
         return ClientOpenAICompatible(
             modele, url or URL_LMSTUDIO, None, mode_json or "json_schema", delai=delai,
-            fournisseur="lmstudio",
+            max_tokens=max_tokens, fournisseur="lmstudio",
         )  # fmt: skip
     if fournisseur == "openai":
         cle = os.environ.get(cle_env)
@@ -153,14 +207,15 @@ def creer_client(
             raise ErreurLLM(f"variable d'environnement {cle_env} absente (clé API OpenAI)")
         return ClientOpenAICompatible(
             modele, url or URL_OPENAI, cle, mode_json or "json_schema", delai=delai,
-            fournisseur="openai",
+            max_tokens=max_tokens, fournisseur="openai",
         )  # fmt: skip
     if fournisseur == "compatible":
         if not url:
             raise ValueError("--url obligatoire pour un serveur compatible OpenAI")
         return ClientOpenAICompatible(
-            modele, url, os.environ.get(cle_env), mode_json or "json_schema", delai=delai
-        )
+            modele, url, os.environ.get(cle_env), mode_json or "json_schema", delai=delai,
+            max_tokens=max_tokens,
+        )  # fmt: skip
     raise ValueError(f"fournisseur inconnu : {fournisseur!r}")
 
 

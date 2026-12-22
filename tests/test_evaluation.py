@@ -1,0 +1,69 @@
+import json
+
+from onomalab.generate.evaluation import choisir_prenoms, evaluer, main, resume
+from onomalab.generate.pipeline import Journal
+from tests.test_generation import ID_ALEX, FauxLLM, _base, _extrait, reponse
+
+GLOSE_ADAM = "Du latin Adam, de l'hébreu adama (« terre »)."
+
+
+def _con(tmp_path):
+    return _base(
+        tmp_path,
+        [
+            _extrait("Alexandre", "Du latin Alexander, emprunté au grec ancien."),
+            _extrait("Clara", "Du latin Clara (« claire »)."),
+        ],
+    )
+
+
+def test_mesures_de_l_evaluation(tmp_path):
+    con = _con(tmp_path)
+    sig = {"texte": "Un défenseur.", "extrait_ids": [ID_ALEX], "confiance": "atteste"}
+    llm = FauxLLM(reponse(signification=sig))  # invente une signification pour Alexandre
+    rapport = evaluer(con, llm, ["Alexandre", "Zzz"], journal=Journal(tmp_path / "r.jsonl"))
+    assert rapport["prenoms"] == 2 and rapport["fiches_ok"] == 1
+    assert rapport["refus"] == {"non attesté : aucun extrait indexé": 1}
+    assert rapport["significations_inventees"] == 1  # aucune glose dans l'extrait cité
+    assert rapport["significations_manquees"] == 0
+    assert "Fiches produites : 1/2" in resume(rapport)
+
+
+def test_signification_manquee(tmp_path):
+    con = _con(tmp_path)
+    con.execute("INSERT INTO naissances VALUES ('F', 'CLARA', 'clara', 2010, 900)")
+    rapport = evaluer(
+        con,
+        FauxLLM(reponse(ids=("wiktionnaire-fr:Clara#1",))),
+        ["Clara"],
+    )
+    assert rapport["fiches_ok"] == 1
+    assert rapport["significations_manquees"] == 1  # glose « claire » présente, signification nulle
+
+
+def test_choix_automatique_stable(tmp_path):
+    con = _con(tmp_path)
+    assert sorted(choisir_prenoms(con, 5)) == ["Alexandre", "Clara"]
+    assert choisir_prenoms(con, 1) == choisir_prenoms(con, 1)
+
+
+def test_cli_eval(tmp_path, capsys):
+    _con(tmp_path).close()
+    from tests.test_generation import _Serveur
+
+    serveur = _Serveur(reponse())
+    try:
+        main(
+            [
+                "--prenoms", "Alexandre",
+                "--fournisseur", "compatible", "--url", serveur.url + "/v1", "--modele", "m/x",
+                "--db", str(tmp_path / "t.duckdb"),
+                "--sortie", str(tmp_path / "evals"),
+                "--journal", str(tmp_path / "runs.jsonl"),
+            ]
+        )  # fmt: skip
+    finally:
+        serveur.fermer()
+    assert "Fiches produites : 1/1" in capsys.readouterr().out
+    [rapport] = list((tmp_path / "evals").glob("m_x_fiche-v2_*.json"))
+    assert json.loads(rapport.read_text(encoding="utf-8"))["fiches_ok"] == 1

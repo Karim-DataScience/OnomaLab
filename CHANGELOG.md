@@ -2,6 +2,21 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions sémantiques.
 
+## [0.5.2] - À dater au tag
+### Corrigé
+- Réponse tronquée (plafond `--max-tokens` atteint, souvent par un modèle à raisonnement) ou réponse vide avec seulement le raisonnement : message explicite et arrêt immédiat au lieu de 3 essais inutiles ; les tokens consommés sont comptés.
+### Ajouté
+- `--sans-raisonnement` (Ollama) pour désactiver le raisonnement ; la raison de fin de génération est enregistrée dans l'usage du client.
+
+## [0.5.1] - À dater au tag
+### Corrigé
+- Prompt `fiche-v2` : l'origine est obligatoire dans la sortie du modèle (3 refus à tort sur 6 lors du premier essai réel), accroche précise exigée.
+- Identifiants d'extraits retirés des textes ; accroches banales (« Découvrez », « Plongez », « fascinant ») refusées par `verifier_fiche`.
+- `pyproject.toml` : licence en expression SPDX (l'ancienne forme est dépréciée).
+### Ajouté
+- Journal : tokens générés, réponse brute en cas de refus ; option `--max-tokens`.
+- `onomalab-eval` : évaluation d'un modèle sur un lot de prénoms (refus, significations inventées ou manquées, essais, durée, tokens), rapports comparables entre modèles.
+
 ## [0.5.0] - À dater au tag
 ### Ajouté
 - Génération de fiches (`onomalab-fiche`) avec Ollama, LM Studio, OpenAI ou tout serveur compatible ; commandes `--lister` et `--dry-run`.

@@ -1,0 +1,142 @@
+"""Évaluation d'un modèle sur un lot de prénoms : mêmes prénoms, mêmes contrôles, comparables.
+
+Mesures déduites des données, sans jugement humain :
+- fiches produites / refusées (et pourquoi) ;
+- « signification inventée » : une signification est donnée alors qu'aucun extrait cité ne contient
+  de glose entre guillemets (“ … ”) ; c'est un indice d'invention, à relire ;
+- « signification manquée » : aucune signification alors qu'un extrait au titre exact a une glose ;
+- essais moyens, durée moyenne, tokens générés.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+from datetime import UTC, datetime
+from pathlib import Path
+
+import duckdb
+
+from onomalab.console import utf8_stdout
+from onomalab.generate.cli import ajouter_arguments_modele, client_depuis_arguments
+from onomalab.generate.contexte import construire_contexte
+from onomalab.generate.llm import ClientLLM, ErreurLLM
+from onomalab.generate.pipeline import PROMPT_VERSION, Journal, produire_fiche
+from onomalab.ingest.insee import connecter
+
+GLOSE = re.compile(r"«[^»]{2,}»")
+
+
+def choisir_prenoms(con: duckdb.DuckDBPyConnection, n: int, pack: str = "francais") -> list[str]:
+    """n prénoms ayant des extraits, dans un ordre fixe mais sans lien avec l'alphabet."""
+    lignes = con.execute(
+        "SELECT DISTINCT prenom FROM extraits WHERE pack = ? ORDER BY md5(prenom) LIMIT ?",
+        [pack, n],
+    ).fetchall()
+    return [x[0] for x in lignes]
+
+
+def evaluer(
+    con: duckdb.DuckDBPyConnection,
+    client: ClientLLM,
+    prenoms: list[str],
+    essais: int = 3,
+    journal: Journal | None = None,
+) -> dict:
+    lignes: list[dict] = []
+    for prenom in prenoms:
+        ctx = construire_contexte(con, prenom)
+        res = produire_fiche(con, prenom, client, essais=essais, journal=journal)
+        texte_par_id = {e.extrait_id: e.texte for e in ctx.extraits}
+        glose_exacts = any(GLOSE.search(e.texte) for e in ctx.exacts())
+        signification = bool(res.ok and res.fiche.signification is not None)
+        glose_citee = signification and any(
+            GLOSE.search(texte_par_id.get(s.extrait_id, ""))
+            for s in res.fiche.signification.sources
+        )
+        lignes.append(
+            {
+                "prenom": prenom,
+                "ok": res.ok,
+                "raison": res.raison,
+                "problemes": res.problemes,
+                "tentatives": res.tentatives,
+                "duree_s": res.duree_s,
+                "tokens_sortie": res.tokens_sortie,
+                "signification": signification,
+                "glose_dans_les_sources": glose_exacts,
+                "signification_inventee": bool(signification and not glose_citee),
+                "signification_manquee": bool(res.ok and not signification and glose_exacts),
+            }
+        )
+    n = len(lignes)
+    ok = [x for x in lignes if x["ok"]]
+
+    def moyenne(cle: str, parmi: list[dict]) -> float | None:
+        return round(sum(x[cle] for x in parmi) / len(parmi), 2) if parmi else None
+
+    refus: dict[str, int] = {}
+    for x in lignes:
+        if not x["ok"]:
+            refus[x["raison"] or "inconnu"] = refus.get(x["raison"] or "inconnu", 0) + 1
+    return {
+        "fournisseur": client.fournisseur,
+        "modele": client.modele,
+        "prompt": PROMPT_VERSION,
+        "date": datetime.now(UTC).isoformat(timespec="seconds"),
+        "prenoms": n,
+        "fiches_ok": len(ok),
+        "taux_ok": round(len(ok) / n, 3) if n else None,
+        "refus": refus,
+        "significations_inventees": sum(x["signification_inventee"] for x in ok),
+        "significations_manquees": sum(x["signification_manquee"] for x in ok),
+        "essais_moyens": moyenne("tentatives", lignes),
+        "duree_moyenne_s": moyenne("duree_s", lignes),
+        "tokens_moyens": moyenne("tokens_sortie", ok),
+        "lignes": lignes,
+    }
+
+
+def resume(rapport: dict) -> str:
+    refus = ", ".join(f"{v} × {k}" for k, v in rapport["refus"].items()) or "aucun"
+    return "\n".join(
+        [
+            f"Modèle : {rapport['fournisseur']} / {rapport['modele']} (prompt {rapport['prompt']})",
+            f"Fiches produites : {rapport['fiches_ok']}/{rapport['prenoms']} "
+            f"(taux {rapport['taux_ok']})",
+            f"Refus : {refus}",
+            f"Significations inventées (sans glose citée) : {rapport['significations_inventees']}",
+            f"Significations manquées (glose présente) : {rapport['significations_manquees']}",
+            f"Essais moyens : {rapport['essais_moyens']} | durée moyenne : "
+            f"{rapport['duree_moyenne_s']} s | tokens moyens : {rapport['tokens_moyens']}",
+        ]
+    )
+
+
+def main(argv: list[str] | None = None) -> None:
+    utf8_stdout()
+    p = argparse.ArgumentParser(description="Évalue un modèle sur un lot de prénoms indexés")
+    p.add_argument("--prenoms", nargs="*", default=[], help="prénoms (titre exact)")
+    p.add_argument("--auto", type=int, default=0, help="N prénoms choisis dans l'index")
+    ajouter_arguments_modele(p)
+    p.add_argument("--sortie", type=Path, default=Path("data/processed/evals"))
+    args = p.parse_args(argv)
+    if not args.fournisseur or not args.modele:
+        p.error("--fournisseur et --modele sont obligatoires")
+    con = connecter(args.db)
+    prenoms = args.prenoms or choisir_prenoms(con, args.auto)
+    if not prenoms:
+        p.error("donner --prenoms ou --auto N")
+    try:
+        client = client_depuis_arguments(args)
+    except (ErreurLLM, ValueError) as e:
+        p.exit(2, f"Erreur : {e}\n")
+    rapport = evaluer(con, client, prenoms, args.essais, Journal(args.journal))
+    args.sortie.mkdir(parents=True, exist_ok=True)
+    nom = re.sub(r"[^\w.-]+", "_", args.modele)
+    chemin = args.sortie / f"{nom}_{rapport['prompt']}_{rapport['date'][:10]}.json"
+    chemin.write_text(json.dumps(rapport, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(resume(rapport))
+    print(f"\nRapport : {chemin}")
+    con.close()

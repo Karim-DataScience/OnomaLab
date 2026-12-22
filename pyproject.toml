@@ -1,14 +1,15 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "onomalab"
-version = "0.5.0"
+version = "0.5.2"
 description = "RAG à entrées structurées pour produire des vidéos sourcées sur l'origine et le sens des prénoms."
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = [
     "pydantic>=2.6",
     "pyyaml>=6.0",
@@ -24,6 +25,7 @@ onomalab-wikt = "onomalab.ingest.wiktionnaire:main"
 onomalab-wikidata = "onomalab.ingest.wikidata:main"
 onomalab-selection = "onomalab.ingest.selection:main"
 onomalab-fiche = "onomalab.generate.cli:main"
+onomalab-eval = "onomalab.generate.evaluation:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

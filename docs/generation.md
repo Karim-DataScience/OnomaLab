@@ -1,4 +1,4 @@
-# Génération des fiches (v0.5.0)
+# Génération des fiches (v0.5.1)
 
 `onomalab-fiche` assemble le contexte d'un prénom, interroge un modèle, puis refuse toute fiche qui
 ne passe pas les contrôles. Le modèle n'écrit que le texte : le code décide du reste.
@@ -13,13 +13,17 @@ ne passe pas les contrôles. Le modèle n'écrit que le texte : le code décide 
   `debattu`, quoi que réponde le modèle.
 - **Titre exact** : origine et signification doivent citer un extrait dont le titre est le prénom
   demandé (Clément, pas Clement).
-- **Refus plutôt qu'invention** : aucun extrait indexé, aucun extrait au titre exact, genre inconnu
-  ou origine absente donnent « non attesté ». Une signification absente des sources reste
+- **Refus plutôt qu'invention** : aucun extrait indexé, aucun extrait au titre exact ou genre inconnu
+  donnent « non attesté ». L'origine est obligatoire dans la sortie du modèle (les extraits sont des
+  étymologies) ; seule la signification peut être `null`. Une signification absente des sources reste
   `null` avec l'alerte « signification non attestée ».
-- **Contrôles** : `verifier_fiche` (copie de plus de 10 mots, extraits connus, alerte si `debattu`) ;
+- **Texte propre** : les identifiants d'extraits que le modèle laisse dans ses phrases sont retirés.
+- **Contrôles** : `verifier_fiche` (copie de plus de 10 mots, extraits connus, alerte si `debattu`,
+  accroche banale : « Découvrez », « Plongez », « fascinant ») ;
   en cas d'échec, le modèle reçoit la liste des problèmes et retente (3 essais par défaut).
 - **Journal** : une ligne JSON par exécution dans `data/processed/runs/runs.jsonl` (modèle, version
-  du prompt, extraits utilisés, résultat, durée).
+  du prompt, extraits utilisés, résultat, durée, tokens générés ; la réponse brute du modèle quand
+  la fiche est refusée).
 
 ## Fournisseurs
 | Fournisseur | Option | URL par défaut |
@@ -35,6 +39,31 @@ ne passe pas les contrôles. Le modèle n'écrit que le texte : le code décide 
   revalidée par le code.
 - **Clé OpenAI** : variable d'environnement `OPENAI_API_KEY` (ou `--cle-env AUTRE_NOM`), jamais dans
   un fichier du dépôt. Seuls le prénom et les extraits (texte CC BY-SA) sont envoyés.
+
+## Évaluation d'un modèle
+`onomalab-eval --auto 30 --fournisseur lmstudio --modele <nom>` joue le même lot de prénoms et écrit
+un rapport JSON dans `data/processed/evals/`. Mesures : fiches produites, refus par raison,
+**significations inventées** (une signification est donnée alors qu'aucun extrait cité n'a de glose
+entre guillemets : indice d'invention, à relire), **significations manquées** (une glose existe mais
+la signification est vide), essais, durée et tokens moyens. Même lot, même prompt (`PROMPT_VERSION`) :
+les rapports de deux modèles sont comparables.
+
+## Premier essai réel (v0.5.0, LM Studio, google/gemma-4-12b-qat)
+- 3 fiches sur 6. Trois refus « origine absente » (Anne, Bernard, Léa) alors que leurs extraits
+  donnent l'origine : le modèle avait choisi `null`. Corrigé en v0.5.1 (origine obligatoire).
+- Des identifiants d'extraits dans les phrases (« … (wiktionnaire-fr:Adam#1) ») : retirés par le code.
+- Accroches génériques (« Découvrez l'histoire fascinante du prénom… ») : refusées par le contrôle.
+- 41 à 96 secondes par fiche : le journal enregistre maintenant les tokens générés pour savoir si
+  le temps vient de la génération (raisonnement) ou du chargement du modèle. `--max-tokens` plafonne.
+
+## Dépannage
+- **« aucun objet JSON dans la réponse »** avec `--max-tokens` : un modèle à raisonnement a probablement
+  utilisé ses tokens à réfléchir. Depuis la v0.5.2 le message le dit (« réponse tronquée »). Essayer :
+  un plafond plus haut (`--max-tokens 4000`) pour mesurer combien de tokens le modèle consomme, un
+  modèle sans raisonnement, ou `--sans-raisonnement` avec Ollama.
+- **Erreur HTTP 400** du serveur : essayer `--mode-json json_object`, puis `--mode-json aucun`.
+- **« Espace insuffisant sur le disque »** pendant `pytest` : le disque des fichiers temporaires est
+  plein (sous Windows, `C:`). Libérer de la place, ou lancer `pytest --basetemp=D:\tmp\onomalab_pytest`.
 
 ## Basalt
 Basalt (SDK `basalt-sdk`) est une plateforme de gestion de prompts et de suivi des appels, pas un

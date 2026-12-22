@@ -8,6 +8,7 @@ incertain, puis `verifier_fiche` décide. Une fiche qui ne passe pas n'est jamai
 from __future__ import annotations
 
 import json
+import re
 import time
 import uuid
 from dataclasses import dataclass, field
@@ -24,21 +25,21 @@ from onomalab.qa.checks import verifier_fiche
 from onomalab.rag.extraits import textes_par_id
 from onomalab.schema.fiche import Affirmation, Confiance, FichePrenom
 
-PROMPT_VERSION = "fiche-v1"
+PROMPT_VERSION = "fiche-v2"
 
-PROMPT_SYSTEME = """Tu rédiges des fiches sur l'origine et le sens d'un prénom pour une vidéo courte.
+PROMPT_SYSTEME = """Tu rédiges la fiche d'un prénom pour une vidéo courte racontée à voix haute.
 
 RÈGLES ABSOLUES
-1. Utilise UNIQUEMENT les extraits fournis. Rien de ce que tu « sais » par ailleurs.
-2. Chaque affirmation cite au moins un extrait par son identifiant (extrait_ids).
-3. Reformule toujours dans un style vivant. Ne recopie jamais plus de 8 mots consécutifs d'un extrait.
-4. Si les extraits ne disent pas ce que le prénom signifie, mets "signification" à null. Ne la déduis pas.
-5. Si les extraits ne disent rien de l'origine, mets "origine" à null.
-6. "anecdote" : seulement si un extrait en contient une ; sinon null. N'invente rien.
+1. Utilise UNIQUEMENT les extraits fournis, jamais ce que tu sais par ailleurs.
+2. Chaque affirmation donne la liste des identifiants d'extraits qui la fondent (extrait_ids). N'écris JAMAIS un identifiant dans un texte.
+3. L'origine est toujours à rédiger : les extraits sont des étymologies. Résume-la en une ou deux phrases.
+4. Reformule dans un style oral et vivant. Ne recopie jamais plus de 8 mots consécutifs d'un extrait.
+5. Si les extraits ne disent pas ce que le prénom signifie, mets "signification" à null. Ne la déduis pas.
+6. "anecdote" : seulement si un extrait en contient une ; sinon null.
 7. Si un extrait porte un champ "incertitude", la confiance est "debattu" et tu présentes les hypothèses comme des hypothèses.
-8. N'utilise que les extraits dont "titre_exact" est true comme source d'origine ou de signification. Les autres concernent une graphie voisine : ne les cite pas.
-9. N'écris aucun chiffre (dates, effectifs) qui ne soit pas dans un extrait.
-10. "accroche_hook" : 11 mots maximum, accrocheuse, sans fait inventé.
+8. Ne cite comme source de l'origine ou de la signification que les extraits dont "titre_exact" est true.
+9. N'écris aucun chiffre ni aucune date qui ne soit pas dans un extrait.
+10. "accroche_hook" : 11 mots maximum ; elle donne envie d'écouter la suite grâce à UN fait précis tiré des extraits, sans le révéler en entier. Interdit : « Découvrez », « Plongez », « fascinant ».
 11. Confiance : "atteste" (les extraits l'affirment), "debattu" (hypothèses ou désaccord), "tradition_populaire" (étymologie populaire).
 
 SORTIE : un objet JSON, rien d'autre, conforme au schéma demandé."""
@@ -51,11 +52,21 @@ class AffirmationLLM(BaseModel):
 
 
 class SortieLLM(BaseModel):
-    origine: AffirmationLLM | None
+    origine: AffirmationLLM
     signification: AffirmationLLM | None
     anecdote: AffirmationLLM | None
     accroche_hook: str = Field(..., min_length=1)
     alertes: list[str] = Field(default_factory=list)
+
+
+_IDENTIFIANT = re.compile(r"\s*\(?\s*[\w-]+:[^\s()]+#\d+\s*\)?")
+
+
+def nettoyer_texte(texte: str) -> str:
+    """Retire les identifiants d'extraits que le modèle laisse parfois dans ses phrases."""
+    t = _IDENTIFIANT.sub("", texte)
+    t = re.sub(r"\s+([.,;:!?])", r"\1", t)
+    return re.sub(r"\s{2,}", " ", t).strip()
 
 
 class ErreurSortie(Exception):
@@ -70,6 +81,8 @@ class ResultatFiche:
     tentatives: int = 0
     raison: str | None = None
     duree_s: float = 0.0
+    tokens_sortie: int = 0
+    brut: str = ""
 
     @property
     def ok(self) -> bool:
@@ -119,12 +132,15 @@ def construire_fiche(ctx: ContexteFiche, sortie: SortieLLM) -> FichePrenom:
         if doutes:
             confiance = "debattu"
             incertitudes.extend(doutes)
+        texte = nettoyer_texte(a.texte)
+        if not texte:
+            raise ErreurSortie(f"{nom} : texte vide une fois les identifiants retirés")
         return Affirmation(
-            texte=a.texte, sources=[c.vers_source() for c in cites], confiance=confiance
+            texte=texte, sources=[c.vers_source() for c in cites], confiance=confiance
         )
 
     origine = convertir("origine", sortie.origine)
-    if origine is None:
+    if origine is None:  # pragma: no cover - origine est obligatoire dans le schéma
         raise ErreurSortie("origine absente")
     signification = convertir("signification", sortie.signification)
     anecdote = convertir("anecdote", sortie.anecdote)
@@ -151,6 +167,10 @@ def construire_fiche(ctx: ContexteFiche, sortie: SortieLLM) -> FichePrenom:
         popularite=ctx.popularite,
         alertes=list(dict.fromkeys(alertes)),
     )
+
+
+def _tokens(client: ClientLLM) -> int:
+    return int((getattr(client, "dernier_usage", None) or {}).get("completion") or 0)
 
 
 def _resume_validation(e: ValidationError) -> str:
@@ -198,6 +218,8 @@ def produire_fiche(
                 "raison": resultat.raison,
                 "problemes": resultat.problemes,
                 "duree_s": resultat.duree_s,
+                "tokens_sortie": resultat.tokens_sortie,
+                **({} if resultat.ok else {"brut": resultat.brut[:1500]}),
             }
         )
     return resultat
@@ -219,23 +241,39 @@ def _generer(ctx: ContexteFiche, client: ClientLLM, essais: int) -> ResultatFich
     schema = schema_sortie()
     textes = textes_par_id(ctx.extraits)
     problemes: list[str] = []
+    tokens = 0
+    brut = ""
     for essai in range(1, essais + 1):
         brut = ""
+        compte = False
         try:
+            compte = False
             brut = client.generer(messages, schema)
+            tokens += _tokens(client)
+            compte = True
             sortie = SortieLLM.model_validate(extraire_json(brut))
-            if sortie.origine is None:
-                return ResultatFiche(
-                    ctx.prenom, None, tentatives=essai, raison="non attesté : origine absente"
-                )
             fiche = construire_fiche(ctx, sortie)
             problemes = verifier_fiche(fiche, textes)
             if not problemes:
-                return ResultatFiche(ctx.prenom, fiche, tentatives=essai)
+                return ResultatFiche(ctx.prenom, fiche, tentatives=essai, tokens_sortie=tokens)
         except ErreurLLM as e:
+            if not compte:
+                tokens += _tokens(client)  # une réponse tronquée a quand même consommé des tokens
             problemes = [str(e)]
+            if "tronquée" in str(e) or "réponse vide" in str(e):
+                return ResultatFiche(
+                    ctx.prenom, None, problemes, essai, "réponse tronquée ou vide",
+                    tokens_sortie=tokens,
+                )  # fmt: skip
             if "connexion impossible" in str(e) or str(e).startswith("HTTP"):
-                return ResultatFiche(ctx.prenom, None, problemes, essai, "fournisseur en erreur")
+                return ResultatFiche(
+                    ctx.prenom,
+                    None,
+                    problemes,
+                    essai,
+                    "fournisseur en erreur",
+                    tokens_sortie=tokens,
+                )
         except ValidationError as e:
             problemes = [_resume_validation(e)]
         except ErreurSortie as e:
@@ -250,4 +288,12 @@ def _generer(ctx: ContexteFiche, client: ClientLLM, essais: int) -> ResultatFich
                 + ". Corrige et renvoie uniquement le JSON complet.",
             },
         ]
-    return ResultatFiche(ctx.prenom, None, problemes, essais, "contrôles non satisfaits")
+    return ResultatFiche(
+        ctx.prenom,
+        None,
+        problemes,
+        essais,
+        "contrôles non satisfaits",
+        tokens_sortie=tokens,
+        brut=brut,
+    )

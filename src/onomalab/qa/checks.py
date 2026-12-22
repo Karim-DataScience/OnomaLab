@@ -6,6 +6,7 @@ from onomalab.qa.copy_check import longest_common_run
 from onomalab.schema.fiche import FichePrenom
 
 MAX_MOTS_COPIES = 10  # violation si la suite commune dépasse 10 mots
+ACCROCHES_BANALES = ("découvrez", "plongez", "fascinant")
 
 
 def verifier_fiche(
@@ -18,6 +19,10 @@ def verifier_fiche(
     `extraits` : extrait_id -> texte de l'extrait récupéré pour cette fiche.
     """
     problemes: list[str] = []
+    hook = fiche.accroche_hook.casefold()
+    banal = [m for m in ACCROCHES_BANALES if m in hook]
+    if banal:
+        problemes.append(f"accroche banale ({', '.join(banal)}) : un fait précis, sans formule")
     for nom, aff in (
         ("origine", fiche.origine),
         ("signification", fiche.signification),
