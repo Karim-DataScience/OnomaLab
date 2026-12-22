@@ -488,3 +488,12 @@ def test_sans_raisonnement_ollama_seulement(serveur):
     assert serveur.requetes[-1][1]["think"] is False
     with pytest.raises(ValueError, match="Ollama"):
         creer_client("lmstudio", "m", sans_raisonnement=True)
+
+
+def test_temperature_transmise(serveur):
+    c = creer_client("lmstudio", "m", serveur.url + "/v1", temperature=0.0)
+    c.generer([{"role": "user", "content": "x"}])
+    assert serveur.requetes[-1][1]["temperature"] == 0.0
+    c = creer_client("ollama", "m", serveur.url, temperature=0.7)
+    c.generer([{"role": "user", "content": "x"}])
+    assert serveur.requetes[-1][1]["options"]["temperature"] == 0.7

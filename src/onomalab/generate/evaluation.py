@@ -83,6 +83,7 @@ def evaluer(
     return {
         "fournisseur": client.fournisseur,
         "modele": client.modele,
+        "temperature": getattr(client, "temperature", None),
         "prompt": PROMPT_VERSION,
         "date": datetime.now(UTC).isoformat(timespec="seconds"),
         "prenoms": n,
@@ -98,6 +99,17 @@ def evaluer(
     }
 
 
+def _detail_refus(rapport: dict) -> list[str]:
+    detail = []
+    for x in rapport["lignes"]:
+        if not x["ok"]:
+            probleme = (x["problemes"][0] if x["problemes"] else "")[:220]
+            detail.append(
+                f"  - {x['prenom']} ({x['tentatives']} essai(s)) : {x['raison']} {probleme}"
+            )
+    return detail
+
+
 def resume(rapport: dict) -> str:
     refus = ", ".join(f"{v} × {k}" for k, v in rapport["refus"].items()) or "aucun"
     return "\n".join(
@@ -110,6 +122,11 @@ def resume(rapport: dict) -> str:
             f"Significations manquées (glose présente) : {rapport['significations_manquees']}",
             f"Essais moyens : {rapport['essais_moyens']} | durée moyenne : "
             f"{rapport['duree_moyenne_s']} s | tokens moyens : {rapport['tokens_moyens']}",
+            *(
+                ["Refusés :", *_detail_refus(rapport)]
+                if rapport["fiches_ok"] < rapport["prenoms"]
+                else []
+            ),
         ]
     )
 
@@ -120,6 +137,7 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--prenoms", nargs="*", default=[], help="prénoms (titre exact)")
     p.add_argument("--auto", type=int, default=0, help="N prénoms choisis dans l'index")
     ajouter_arguments_modele(p)
+    p.set_defaults(temperature=0.0)  # évaluation reproductible
     p.add_argument("--sortie", type=Path, default=Path("data/processed/evals"))
     args = p.parse_args(argv)
     if not args.fournisseur or not args.modele:
@@ -135,7 +153,8 @@ def main(argv: list[str] | None = None) -> None:
     rapport = evaluer(con, client, prenoms, args.essais, Journal(args.journal))
     args.sortie.mkdir(parents=True, exist_ok=True)
     nom = re.sub(r"[^\w.-]+", "_", args.modele)
-    chemin = args.sortie / f"{nom}_{rapport['prompt']}_{rapport['date'][:10]}.json"
+    horodatage = re.sub(r"\D", "", rapport["date"])[:14]
+    chemin = args.sortie / f"{nom}_{rapport['prompt']}_{horodatage}.json"
     chemin.write_text(json.dumps(rapport, ensure_ascii=False, indent=1), encoding="utf-8")
     print(resume(rapport))
     print(f"\nRapport : {chemin}")

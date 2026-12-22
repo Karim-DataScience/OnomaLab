@@ -2,6 +2,11 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions sémantiques.
 
+## [0.5.3] - À dater au tag
+### Ajouté
+- `onomalab-eval` : détail des fiches refusées (raison et premier problème) dans le résumé, rapports horodatés (plus d'écrasement entre deux essais du même jour), température 0 par défaut pour la reproductibilité.
+- Option `--temperature` pour `onomalab-fiche` et `onomalab-eval`.
+
 ## [0.5.2] - À dater au tag
 ### Corrigé
 - Réponse tronquée (plafond `--max-tokens` atteint, souvent par un modèle à raisonnement) ou réponse vide avec seulement le raisonnement : message explicite et arrêt immédiat au lieu de 3 essais inutiles ; les tokens consommés sont comptés.

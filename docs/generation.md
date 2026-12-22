@@ -56,6 +56,16 @@ les rapports de deux modèles sont comparables.
 - 41 à 96 secondes par fiche : le journal enregistre maintenant les tokens générés pour savoir si
   le temps vient de la génération (raisonnement) ou du chargement du modèle. `--max-tokens` plafonne.
 
+## Mesures réelles (LM Studio, 6 prénoms : Alexandre, Adam, Anne, Alain, Bernard, Léa)
+| Modèle | Résultat | Durée | Tokens | Remarque |
+|---|---|---|---|---|
+| google/gemma-4-12b-qat | 1 prénom essayé : fiche produite | 141 s | 3 134 pour une fiche d'environ 300 | raisonnement : environ dix fois plus de tokens que nécessaire |
+| google/gemma-3-12b (essai 1) | 3 fiches sur 6 ; refus : 3 × contrôles | 59 s en moyenne | 368 en moyenne | 2 significations manquées |
+| google/gemma-3-12b (essai 2) | 3 fiches sur 6 ; refus : 2 × contrôles, 1 × fournisseur en erreur | 78 s en moyenne | 348 en moyenne | 1 signification manquée |
+
+Aucune signification inventée dans les deux essais de gemma-3-12b. Les deux essais diffèrent
+(température 0,2) : pour comparer des modèles, utiliser `onomalab-eval` (température 0).
+
 ## Dépannage
 - **« aucun objet JSON dans la réponse »** avec `--max-tokens` : un modèle à raisonnement a probablement
   utilisé ses tokens à réfléchir. Depuis la v0.5.2 le message le dit (« réponse tronquée »). Essayer :

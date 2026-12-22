@@ -180,6 +180,7 @@ def creer_client(
     delai: float = 300.0,
     max_tokens: int | None = None,
     sans_raisonnement: bool = False,
+    temperature: float = 0.2,
 ) -> ClientLLM:
     if mode_json is not None and mode_json not in MODES_JSON:
         raise ValueError(f"mode JSON inconnu : {mode_json!r} (attendu : {', '.join(MODES_JSON)})")
@@ -195,11 +196,12 @@ def creer_client(
             delai=delai,
             max_tokens=max_tokens,
             sans_raisonnement=sans_raisonnement,
+            temperature=temperature,
         )
     if fournisseur == "lmstudio":
         return ClientOpenAICompatible(
             modele, url or URL_LMSTUDIO, None, mode_json or "json_schema", delai=delai,
-            max_tokens=max_tokens, fournisseur="lmstudio",
+            max_tokens=max_tokens, temperature=temperature, fournisseur="lmstudio",
         )  # fmt: skip
     if fournisseur == "openai":
         cle = os.environ.get(cle_env)
@@ -207,14 +209,14 @@ def creer_client(
             raise ErreurLLM(f"variable d'environnement {cle_env} absente (clé API OpenAI)")
         return ClientOpenAICompatible(
             modele, url or URL_OPENAI, cle, mode_json or "json_schema", delai=delai,
-            max_tokens=max_tokens, fournisseur="openai",
+            max_tokens=max_tokens, temperature=temperature, fournisseur="openai",
         )  # fmt: skip
     if fournisseur == "compatible":
         if not url:
             raise ValueError("--url obligatoire pour un serveur compatible OpenAI")
         return ClientOpenAICompatible(
             modele, url, os.environ.get(cle_env), mode_json or "json_schema", delai=delai,
-            max_tokens=max_tokens,
+            max_tokens=max_tokens, temperature=temperature,
         )  # fmt: skip
     raise ValueError(f"fournisseur inconnu : {fournisseur!r}")
 

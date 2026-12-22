@@ -29,6 +29,7 @@ def ajouter_arguments_modele(p: argparse.ArgumentParser) -> None:
         help="désactive le raisonnement (Ollama seulement)",
     )
     p.add_argument("--delai", type=float, default=300.0, help="délai maximal par appel (secondes)")
+    p.add_argument("--temperature", type=float, default=0.2, help="0 = le plus reproductible")
     p.add_argument("--essais", type=int, default=3)
     p.add_argument("--db", type=Path, default=Path("data/processed/onomalab.duckdb"))
     p.add_argument("--journal", type=Path, default=Path("data/processed/runs/runs.jsonl"))
@@ -44,6 +45,7 @@ def client_depuis_arguments(args: argparse.Namespace) -> ClientLLM:
         args.delai,
         args.max_tokens,
         args.sans_raisonnement,
+        args.temperature,
     )
 
 

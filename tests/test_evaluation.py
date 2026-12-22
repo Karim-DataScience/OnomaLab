@@ -26,7 +26,9 @@ def test_mesures_de_l_evaluation(tmp_path):
     assert rapport["refus"] == {"non attesté : aucun extrait indexé": 1}
     assert rapport["significations_inventees"] == 1  # aucune glose dans l'extrait cité
     assert rapport["significations_manquees"] == 0
-    assert "Fiches produites : 1/2" in resume(rapport)
+    texte = resume(rapport)
+    assert "Fiches produites : 1/2" in texte
+    assert "Refusés :" in texte and "Zzz" in texte and "aucun extrait indexé" in texte
 
 
 def test_signification_manquee(tmp_path):
@@ -66,4 +68,5 @@ def test_cli_eval(tmp_path, capsys):
         serveur.fermer()
     assert "Fiches produites : 1/1" in capsys.readouterr().out
     [rapport] = list((tmp_path / "evals").glob("m_x_fiche-v2_*.json"))
-    assert json.loads(rapport.read_text(encoding="utf-8"))["fiches_ok"] == 1
+    contenu = json.loads(rapport.read_text(encoding="utf-8"))
+    assert contenu["fiches_ok"] == 1 and contenu["temperature"] == 0.0  # évaluation reproductible
