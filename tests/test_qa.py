@@ -13,7 +13,21 @@ def test_run_vide():
 
 
 def test_fiche_ok(fiche_francais):
-    assert verifier_fiche(fiche_francais, {"ex-001": "Texte source totalement différent."}) == []
+    extraits = {"ex-001": "Texte source totalement différent (« lumière »)."}
+    assert verifier_fiche(fiche_francais, extraits) == []
+
+
+def test_signification_sans_glose(fiche_francais):
+    problemes = verifier_fiche(fiche_francais, {"ex-001": "Texte source sans aucun sens donné."})
+    assert any("aucun extrait cité ne donne un sens" in p for p in problemes)
+
+
+def test_signification_absente_est_acceptee(source, affirmation):
+    fiche = FichePrenom(
+        prenom="X", genre="M", packs=["francais"], origine=affirmation,
+        signification=None, accroche_hook="ok",
+    )  # fmt: skip
+    assert verifier_fiche(fiche, {"ex-001": "Texte source sans glose."}) == []
 
 
 def test_extrait_inconnu(fiche_francais):
@@ -44,7 +58,7 @@ def test_dix_mots_tolere(source):
         genre="F",
         packs=["francais"],
         origine=aff,
-        signification=aff,
+        signification=None,
         accroche_hook="ok",
     )
     assert verifier_fiche(fiche, {"ex-001": texte}) == []

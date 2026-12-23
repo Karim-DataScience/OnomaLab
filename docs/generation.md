@@ -1,4 +1,4 @@
-# Génération des fiches (v0.5.1)
+# Génération des fiches (v0.5.4)
 
 `onomalab-fiche` assemble le contexte d'un prénom, interroge un modèle, puis refuse toute fiche qui
 ne passe pas les contrôles. Le modèle n'écrit que le texte : le code décide du reste.
@@ -56,15 +56,26 @@ les rapports de deux modèles sont comparables.
 - 41 à 96 secondes par fiche : le journal enregistre maintenant les tokens générés pour savoir si
   le temps vient de la génération (raisonnement) ou du chargement du modèle. `--max-tokens` plafonne.
 
-## Mesures réelles (LM Studio, 6 prénoms : Alexandre, Adam, Anne, Alain, Bernard, Léa)
-| Modèle | Résultat | Durée | Tokens | Remarque |
-|---|---|---|---|---|
-| google/gemma-4-12b-qat | 1 prénom essayé : fiche produite | 141 s | 3 134 pour une fiche d'environ 300 | raisonnement : environ dix fois plus de tokens que nécessaire |
-| google/gemma-3-12b (essai 1) | 3 fiches sur 6 ; refus : 3 × contrôles | 59 s en moyenne | 368 en moyenne | 2 significations manquées |
-| google/gemma-3-12b (essai 2) | 3 fiches sur 6 ; refus : 2 × contrôles, 1 × fournisseur en erreur | 78 s en moyenne | 348 en moyenne | 1 signification manquée |
+## Mesures réelles (6 prénoms : Alexandre, Adam, Anne, Alain, Bernard, Léa ; température 0)
+| Modèle (fournisseur) | Prompt | Fiches | Essais | Durée moy. | Constats |
+|---|---|---|---|---|---|
+| google/gemma-4-12b-qat (LM Studio) | v1 | 1 essayé : produite | 1 | 141 s | 3 134 tokens pour une fiche d'environ 300 : raisonnement |
+| google/gemma-3-12b (LM Studio) | v2 | 4/6 | 2,5 | 38,5 s | refus : accroches de 12 et 13 mots |
+| google/gemma-3-12b (LM Studio) | v3 | 5/6 | 1,33 | 24 s | refus : signification avec source vide (Alexandre, 3 essais) ; sens de Léa non fondé |
+| qwen2.5:7b (Ollama) | v3 | 4/6 | 1,33 | 21 s | 2 réponses coupées à 1 500 tokens (boucle probable) ; 2 copies de plus de 10 mots ; 2 significations manquées |
+| mistral:latest (Ollama) | v3 | 6/6 | 1,67 | 15 s | 2 significations inventées (Alexandre : « défenseur des hommes » absent des extraits ; Léa) ; « Découvrez » ×3 ; copies jusqu'à 37 mots |
 
-Aucune signification inventée dans les deux essais de gemma-3-12b. Les deux essais diffèrent
-(température 0,2) : pour comparer des modèles, utiliser `onomalab-eval` (température 0).
+- Débits calculés d'après les durées et tokens des rapports (approximatifs, la lecture du prompt est
+  incluse) : environ 20 tokens/s pour gemma-3-12b et mistral, environ 53 tokens/s sur les deux
+  réponses coupées de qwen2.5:7b. Cohérent avec une carte portable de 12 Go.
+- Les modèles les plus anciens suivent moins bien les consignes (mistral : accroches, copies, sens
+  inventé), mais sont les plus rapides. Le critère retenu n'est pas la date du modèle mais
+  la combinaison : fiches produites, essais, durée, significations inventées.
+- Wiktionnaire, article « Léa » : il présente Léa comme le « pendant masculin » de Léo et cite le
+  « lion » de Léo : plusieurs modèles en ont tiré une signification fausse. Depuis la v0.5.5 une
+  signification sans sens entre guillemets est refusée, mais cette fiche reste à relire à la main.
+- Ollama a échoué une première fois pour manque de mémoire de la carte (LM Studio gardait un modèle
+  chargé) : un seul moteur à la fois.
 
 ## Dépannage
 - **« aucun objet JSON dans la réponse »** avec `--max-tokens` : un modèle à raisonnement a probablement
@@ -74,6 +85,11 @@ Aucune signification inventée dans les deux essais de gemma-3-12b. Les deux ess
 - **Erreur HTTP 400** du serveur : essayer `--mode-json json_object`, puis `--mode-json aucun`.
 - **« Espace insuffisant sur le disque »** pendant `pytest` : le disque des fichiers temporaires est
   plein (sous Windows, `C:`). Libérer de la place, ou lancer `pytest --basetemp=D:\tmp\onomalab_pytest`.
+
+## Un moteur à la fois
+Ollama et LM Studio se partagent la mémoire de la carte graphique. Avant de tester l'un :
+`lms unload --all` (LM Studio) ou `ollama ps` puis `ollama stop <modèle>` (Ollama), et vérifier la
+mémoire libre avec `nvidia-smi`.
 
 ## Basalt
 Basalt (SDK `basalt-sdk`) est une plateforme de gestion de prompts et de suivi des appels, pas un

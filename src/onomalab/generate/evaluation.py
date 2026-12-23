@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -61,6 +62,7 @@ def evaluer(
                 "ok": res.ok,
                 "raison": res.raison,
                 "problemes": res.problemes,
+                "historique": res.historique,
                 "tentatives": res.tentatives,
                 "duree_s": res.duree_s,
                 "tokens_sortie": res.tokens_sortie,
@@ -95,8 +97,15 @@ def evaluer(
         "essais_moyens": moyenne("tentatives", lignes),
         "duree_moyenne_s": moyenne("duree_s", lignes),
         "tokens_moyens": moyenne("tokens_sortie", ok),
+        "debit_tokens_par_s": _debit(lignes),
         "lignes": lignes,
     }
+
+
+def _debit(lignes: list[dict]) -> float | None:
+    """Tokens générés par seconde, approximatif (le temps inclut la lecture du prompt)."""
+    duree = sum(x["duree_s"] for x in lignes)
+    return round(sum(x["tokens_sortie"] for x in lignes) / duree, 1) if duree > 0 else None
 
 
 def _detail_refus(rapport: dict) -> list[str]:
@@ -110,6 +119,16 @@ def _detail_refus(rapport: dict) -> list[str]:
     return detail
 
 
+def _problemes_frequents(rapport: dict, n: int = 4) -> list[str]:
+    """Problèmes les plus fréquents, tous essais confondus (même ceux qui ont réussi ensuite)."""
+    compteur: Counter[str] = Counter()
+    for x in rapport["lignes"]:
+        for h in x.get("historique", []):
+            motif = re.sub(r"^essai \d+ : ", "", h).split(" : «")[0]
+            compteur[re.sub(r"\d+", "N", motif)[:90]] += 1
+    return [f"  - {c} × {m}" for m, c in compteur.most_common(n)]
+
+
 def resume(rapport: dict) -> str:
     refus = ", ".join(f"{v} × {k}" for k, v in rapport["refus"].items()) or "aucun"
     return "\n".join(
@@ -121,7 +140,13 @@ def resume(rapport: dict) -> str:
             f"Significations inventées (sans glose citée) : {rapport['significations_inventees']}",
             f"Significations manquées (glose présente) : {rapport['significations_manquees']}",
             f"Essais moyens : {rapport['essais_moyens']} | durée moyenne : "
-            f"{rapport['duree_moyenne_s']} s | tokens moyens : {rapport['tokens_moyens']}",
+            f"{rapport['duree_moyenne_s']} s | tokens moyens : {rapport['tokens_moyens']} | "
+            f"débit approx. : {rapport['debit_tokens_par_s']} tokens/s",
+            *(
+                ["Problèmes fréquents (tous essais) :", *_problemes_frequents(rapport)]
+                if any(x.get("historique") for x in rapport["lignes"])
+                else []
+            ),
             *(
                 ["Refusés :", *_detail_refus(rapport)]
                 if rapport["fiches_ok"] < rapport["prenoms"]

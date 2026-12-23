@@ -20,15 +20,18 @@ def _con(tmp_path):
 def test_mesures_de_l_evaluation(tmp_path):
     con = _con(tmp_path)
     sig = {"texte": "Un défenseur.", "extrait_ids": [ID_ALEX], "confiance": "atteste"}
-    llm = FauxLLM(reponse(signification=sig))  # invente une signification pour Alexandre
+    llm = FauxLLM(reponse(signification=sig))  # invente un sens absent des extraits d'Alexandre
     rapport = evaluer(con, llm, ["Alexandre", "Zzz"], journal=Journal(tmp_path / "r.jsonl"))
-    assert rapport["prenoms"] == 2 and rapport["fiches_ok"] == 1
-    assert rapport["refus"] == {"non attesté : aucun extrait indexé": 1}
-    assert rapport["significations_inventees"] == 1  # aucune glose dans l'extrait cité
-    assert rapport["significations_manquees"] == 0
+    assert rapport["prenoms"] == 2 and rapport["fiches_ok"] == 0
+    assert rapport["refus"] == {
+        "contrôles non satisfaits": 1,
+        "non attesté : aucun extrait indexé": 1,
+    }
+    assert "aucun extrait cité ne donne un sens" in rapport["lignes"][0]["problemes"][0]
     texte = resume(rapport)
-    assert "Fiches produites : 1/2" in texte
+    assert "Fiches produites : 0/2" in texte
     assert "Refusés :" in texte and "Zzz" in texte and "aucun extrait indexé" in texte
+    assert "debit_tokens_par_s" in rapport and "débit approx." in texte
 
 
 def test_signification_manquee(tmp_path):
@@ -67,6 +70,17 @@ def test_cli_eval(tmp_path, capsys):
     finally:
         serveur.fermer()
     assert "Fiches produites : 1/1" in capsys.readouterr().out
-    [rapport] = list((tmp_path / "evals").glob("m_x_fiche-v2_*.json"))
+    [rapport] = list((tmp_path / "evals").glob("m_x_fiche-v4_*.json"))
     contenu = json.loads(rapport.read_text(encoding="utf-8"))
     assert contenu["fiches_ok"] == 1 and contenu["temperature"] == 0.0  # évaluation reproductible
+
+
+def test_problemes_frequents_dans_le_resume(tmp_path):
+    con = _con(tmp_path)
+    long = " ".join(["mot"] * 14)
+    llm = FauxLLM(reponse(hook=long), "Un nom grec venu de très loin")
+    rapport = evaluer(con, llm, ["Alexandre"])
+    assert rapport["fiches_ok"] == 1
+    texte = resume(rapport)
+    assert "Problèmes fréquents (tous essais) :" in texte
+    assert "1 × accroche trop longue (N mots, maximum N)" in texte

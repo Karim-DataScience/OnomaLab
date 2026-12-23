@@ -21,11 +21,11 @@ from pydantic import BaseModel, Field, ValidationError
 from onomalab import __version__
 from onomalab.generate.contexte import ContexteFiche, construire_contexte, incertitude_de
 from onomalab.generate.llm import ClientLLM, ErreurLLM, aplatir_schema, extraire_json
-from onomalab.qa.checks import verifier_fiche
+from onomalab.qa.checks import ACCROCHES_BANALES, verifier_fiche
 from onomalab.rag.extraits import textes_par_id
-from onomalab.schema.fiche import Affirmation, Confiance, FichePrenom
+from onomalab.schema.fiche import HOOK_MAX_MOTS, Affirmation, Confiance, FichePrenom
 
-PROMPT_VERSION = "fiche-v2"
+PROMPT_VERSION = "fiche-v4"
 
 PROMPT_SYSTEME = """Tu rédiges la fiche d'un prénom pour une vidéo courte racontée à voix haute.
 
@@ -34,12 +34,12 @@ RÈGLES ABSOLUES
 2. Chaque affirmation donne la liste des identifiants d'extraits qui la fondent (extrait_ids). N'écris JAMAIS un identifiant dans un texte.
 3. L'origine est toujours à rédiger : les extraits sont des étymologies. Résume-la en une ou deux phrases.
 4. Reformule dans un style oral et vivant. Ne recopie jamais plus de 8 mots consécutifs d'un extrait.
-5. Si les extraits ne disent pas ce que le prénom signifie, mets "signification" à null. Ne la déduis pas.
+5. Si un extrait donne le sens d'un mot d'origine entre guillemets (par exemple « terre »), c'est la signification du prénom : écris qu'il vient d'un mot qui veut dire cela. Sinon mets "signification" à null, même si tu connais le sens par ailleurs : elle doit venir des extraits.
 6. "anecdote" : seulement si un extrait en contient une ; sinon null.
 7. Si un extrait porte un champ "incertitude", la confiance est "debattu" et tu présentes les hypothèses comme des hypothèses.
 8. Ne cite comme source de l'origine ou de la signification que les extraits dont "titre_exact" est true.
 9. N'écris aucun chiffre ni aucune date qui ne soit pas dans un extrait.
-10. "accroche_hook" : 11 mots maximum ; elle donne envie d'écouter la suite grâce à UN fait précis tiré des extraits, sans le révéler en entier. Interdit : « Découvrez », « Plongez », « fascinant ».
+10. "accroche_hook" : 8 mots au plus (jamais plus de 11) ; elle donne envie d'écouter la suite grâce à UN fait précis tiré des extraits, sans le révéler en entier. Interdit : « Découvrez », « Plongez », « fascinant ».
 11. Confiance : "atteste" (les extraits l'affirment), "debattu" (hypothèses ou désaccord), "tradition_populaire" (étymologie populaire).
 
 SORTIE : un objet JSON, rien d'autre, conforme au schéma demandé."""
@@ -83,6 +83,7 @@ class ResultatFiche:
     duree_s: float = 0.0
     tokens_sortie: int = 0
     brut: str = ""
+    historique: list[str] = field(default_factory=list)
 
     @property
     def ok(self) -> bool:
@@ -121,8 +122,14 @@ def construire_fiche(ctx: ContexteFiche, sortie: SortieLLM) -> FichePrenom:
             return None
         inconnus = [i for i in a.extrait_ids if i not in par_id]
         if inconnus:
+            consigne = (
+                f' Si aucun extrait ne fonde cette {nom}, mets "{nom}" à null.'
+                if nom in {"signification", "anecdote"}
+                else ""
+            )
             raise ErreurSortie(
-                f"{nom} : identifiants d'extrait inconnus {inconnus} ; valides : {sorted(par_id)}"
+                f"{nom} : identifiants d'extrait inconnus {inconnus} ; valides : "
+                f"{sorted(par_id)}.{consigne}"
             )
         cites = [par_id[i] for i in dict.fromkeys(a.extrait_ids)]
         if nom in {"origine", "signification"} and not any(c.extrait_id in exacts for c in cites):
@@ -169,6 +176,50 @@ def construire_fiche(ctx: ContexteFiche, sortie: SortieLLM) -> FichePrenom:
     )
 
 
+def _probleme_accroche(hook: str) -> str | None:
+    mots = len(hook.split())
+    if mots > HOOK_MAX_MOTS:
+        return f"trop longue ({mots} mots, maximum {HOOK_MAX_MOTS})"
+    banal = [m for m in ACCROCHES_BANALES if m in hook.casefold()]
+    if banal:
+        return f"banale ({', '.join(banal)})"
+    return None
+
+
+def _reparer_accroche(client: ClientLLM, hook: str) -> tuple[str, int, list[str]]:
+    """Corrige UNIQUEMENT l'accroche (appel court) au lieu de regénérer toute la fiche.
+
+    Retourne (accroche, tokens consommés, problèmes rencontrés).
+    """
+    tokens, historique = 0, []
+    for _ in range(2):
+        probleme = _probleme_accroche(hook)
+        if probleme is None:
+            break
+        historique.append(f"accroche {probleme} : « {hook} »")
+        messages = [
+            {
+                "role": "system",
+                "content": "Tu raccourcis des accroches de vidéo. Réponds uniquement par "
+                "l'accroche corrigée, sans guillemets ni explication.",
+            },
+            {
+                "role": "user",
+                "content": f"Accroche à corriger : « {hook} »\nProblème : {probleme}.\n"
+                "Réécris-la en 8 mots au plus, sans « Découvrez », « Plongez » ni « fascinant », "
+                "en gardant le fait précis.",
+            },
+        ]
+        try:
+            reponse = client.generer(messages, None)
+        except ErreurLLM:
+            break
+        tokens += _tokens(client)
+        ligne = next((x for x in reponse.strip().splitlines() if x.strip()), "")
+        hook = ligne.strip().strip('«»"“” ').strip() or hook
+    return hook, tokens, historique
+
+
 def _tokens(client: ClientLLM) -> int:
     return int((getattr(client, "dernier_usage", None) or {}).get("completion") or 0)
 
@@ -200,7 +251,9 @@ def produire_fiche(
 ) -> ResultatFiche:
     debut = time.monotonic()
     ctx = construire_contexte(con, prenom, packs)
-    resultat = _generer(ctx, client, essais)
+    historique: list[str] = []
+    resultat = _generer(ctx, client, essais, historique)
+    resultat.historique = historique
     resultat.duree_s = round(time.monotonic() - debut, 2)
     if journal is not None:
         journal.ecrire(
@@ -219,13 +272,16 @@ def produire_fiche(
                 "problemes": resultat.problemes,
                 "duree_s": resultat.duree_s,
                 "tokens_sortie": resultat.tokens_sortie,
+                "historique": resultat.historique,
                 **({} if resultat.ok else {"brut": resultat.brut[:1500]}),
             }
         )
     return resultat
 
 
-def _generer(ctx: ContexteFiche, client: ClientLLM, essais: int) -> ResultatFiche:
+def _generer(
+    ctx: ContexteFiche, client: ClientLLM, essais: int, historique: list[str]
+) -> ResultatFiche:
     if not ctx.extraits:
         return ResultatFiche(ctx.prenom, None, raison="non attesté : aucun extrait indexé")
     if not ctx.exacts():
@@ -252,6 +308,10 @@ def _generer(ctx: ContexteFiche, client: ClientLLM, essais: int) -> ResultatFich
             tokens += _tokens(client)
             compte = True
             sortie = SortieLLM.model_validate(extraire_json(brut))
+            hook, tokens_hook, trace = _reparer_accroche(client, sortie.accroche_hook)
+            tokens += tokens_hook
+            historique.extend(f"essai {essai} : {t}" for t in trace)
+            sortie.accroche_hook = hook
             fiche = construire_fiche(ctx, sortie)
             problemes = verifier_fiche(fiche, textes)
             if not problemes:
@@ -278,6 +338,7 @@ def _generer(ctx: ContexteFiche, client: ClientLLM, essais: int) -> ResultatFich
             problemes = [_resume_validation(e)]
         except ErreurSortie as e:
             problemes = [str(e)]
+        historique.append(f"essai {essai} : " + " | ".join(problemes)[:300])
         messages = [
             *messages,
             {"role": "assistant", "content": brut or "(réponse vide)"},

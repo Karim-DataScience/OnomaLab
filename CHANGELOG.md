@@ -2,6 +2,23 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions sémantiques.
 
+## [0.5.5] - À dater au tag
+### Corrigé
+- Une signification n'est acceptée que si un extrait cité donne un sens entre guillemets (« terre », « cerf »). Constat sur 6 prénoms : mistral a écrit « défenseur des hommes » pour Alexandre alors qu'aucun extrait ne le dit, gemma-3 et mistral ont tiré le sens de Léa d'une phrase du Wiktionnaire consacrée à Léo. Ces fiches sont maintenant refusées et le modèle est renvoyé vers `null`.
+- Une signification citant un identifiant vide (`['']`) renvoie une consigne claire (« mets null ») au lieu d'un échec répété.
+- Message de réponse tronquée : cause possible = boucle de répétition à température 0, pas seulement le raisonnement (qwen2.5:7b, 1 500 tokens atteints sans fin de JSON).
+- Prompt `fiche-v4`.
+### Ajouté
+- `onomalab-eval` : débit approximatif en tokens par seconde.
+
+## [0.5.4] - À dater au tag
+### Corrigé
+- Accroche trop longue ou banale : réparée par un appel court (l'accroche seule) au lieu de regénérer toute la fiche. Constat sur 6 prénoms avec gemma-3-12b : 2 refus sur 6 et 2,5 essais en moyenne, tous causés par des accroches de 12 à 14 mots.
+- Prompt `fiche-v3` : accroche visée à 8 mots (limite à 11) ; un sens entre guillemets donné pour le mot d'origine compte comme signification (2 significations manquées sur 6 alors qu'une glose existait).
+- Appel sans schéma : plus de contrainte JSON en mode `json_object`.
+### Ajouté
+- Historique des problèmes de chaque essai (journal et rapport d'évaluation) et « problèmes fréquents » dans le résumé de `onomalab-eval`.
+
 ## [0.5.3] - À dater au tag
 ### Ajouté
 - `onomalab-eval` : détail des fiches refusées (raison et premier problème) dans le résumé, rapports horodatés (plus d'écrasement entre deux essais du même jour), température 0 par défaut pour la reproductibilité.

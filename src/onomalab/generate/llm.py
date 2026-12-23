@@ -30,9 +30,10 @@ class ErreurLLM(Exception):
 
 
 MESSAGE_TRONQUE = (
-    "réponse tronquée : le plafond de tokens a été atteint avant la fin du JSON. "
-    "Un modèle à raisonnement dépense ses tokens à réfléchir : augmenter --max-tokens, "
-    "choisir un modèle sans raisonnement, ou --sans-raisonnement (Ollama)"
+    "réponse tronquée : le plafond de tokens a été atteint avant la fin du JSON. Causes "
+    "possibles : modèle à raisonnement (tokens dépensés à réfléchir), ou boucle de répétition "
+    "(fréquente à température 0). Essayer : un plafond plus haut pour mesurer, --temperature 0.2, "
+    "un autre modèle, ou --sans-raisonnement (Ollama)"
 )
 
 
@@ -138,7 +139,7 @@ class ClientOpenAICompatible:
                 "type": "json_schema",
                 "json_schema": {"name": "fiche_prenom", "schema": schema},
             }
-        elif self.mode_json == "json_object":
+        elif schema is not None and self.mode_json == "json_object":
             charge["response_format"] = {"type": "json_object"}
         if self.max_tokens:
             charge["max_tokens"] = self.max_tokens

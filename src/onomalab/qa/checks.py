@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import re
+
 from onomalab.qa.copy_check import longest_common_run
 from onomalab.schema.fiche import FichePrenom
 
 MAX_MOTS_COPIES = 10  # violation si la suite commune dépasse 10 mots
 ACCROCHES_BANALES = ("découvrez", "plongez", "fascinant")
+GLOSE = re.compile(r"«[^»]{2,}»")  # sens donné entre guillemets : « terre », « cerf »
 
 
 def verifier_fiche(
@@ -42,4 +45,12 @@ def verifier_fiche(
                 )
         if aff.confiance == "debattu" and not fiche.alertes:
             problemes.append(f"{nom} : confiance 'debattu' sans alerte explicite")
+    sig = fiche.signification
+    if sig is not None:
+        textes = [extraits.get(src.extrait_id, "") for src in sig.sources]
+        if not any(GLOSE.search(t) for t in textes):
+            problemes.append(
+                "signification : aucun extrait cité ne donne un sens entre guillemets « … » ; "
+                'si le sens n\'est pas dans les extraits, mets "signification" à null'
+            )
     return problemes

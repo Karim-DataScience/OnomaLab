@@ -119,11 +119,31 @@ def test_fiche_complete(tmp_path):
 
 
 def test_signification_fournie(tmp_path):
-    con = _base(tmp_path)
+    avec_glose = _extrait("Alexandre", "Du latin Alexander (« défenseur des hommes »).")
+    con = _base(tmp_path, [avec_glose])
     sig = {"texte": "Celui qui repousse.", "extrait_ids": [ID_ALEX], "confiance": "atteste"}
     res = produire_fiche(con, "Alexandre", FauxLLM(reponse(signification=sig)))
     assert res.ok and res.fiche.signification.texte == "Celui qui repousse."
     assert "signification non attestée dans les sources" not in res.fiche.alertes
+
+
+def test_signification_sans_glose_refusee(tmp_path):
+    """Un modèle qui « connaît » le sens (mistral : Alexandre, défenseur des hommes) est refusé."""
+    con = _base(tmp_path)  # l'extrait d'Alexandre n'a aucun sens entre guillemets
+    sig = {"texte": "Défenseur des hommes.", "extrait_ids": [ID_ALEX], "confiance": "atteste"}
+    llm = FauxLLM(reponse(signification=sig), reponse())
+    res = produire_fiche(con, "Alexandre", llm)
+    assert res.ok and res.tentatives == 2 and res.fiche.signification is None
+    assert "aucun extrait cité ne donne un sens" in llm.appels[1][-1]["content"]
+
+
+def test_source_vide_pour_la_signification_guide_vers_null(tmp_path):
+    con = _base(tmp_path)
+    sig = {"texte": "Un sens inventé.", "extrait_ids": [""], "confiance": "atteste"}
+    llm = FauxLLM(reponse(signification=sig), reponse())
+    res = produire_fiche(con, "Alexandre", llm)
+    assert res.ok and res.tentatives == 2
+    assert 'mets "signification" à null' in llm.appels[1][-1]["content"]
 
 
 def test_incertitude_force_le_doute(tmp_path):
@@ -167,11 +187,33 @@ def test_json_invalide_puis_valide(tmp_path):
     assert res.ok and res.tentatives == 2
 
 
-def test_hook_trop_long_puis_corrige(tmp_path):
+def test_accroche_trop_longue_reparee_sans_regenerer(tmp_path):
     con = _base(tmp_path)
     long = " ".join(["mot"] * 14)
-    res = produire_fiche(con, "Alexandre", FauxLLM(reponse(hook=long), reponse()))
-    assert res.ok and res.tentatives == 2
+    llm = FauxLLM(reponse(hook=long), "« Un nom grec venu de très loin »")
+    res = produire_fiche(con, "Alexandre", llm)
+    assert res.ok and res.tentatives == 1  # un seul essai complet
+    assert res.fiche.accroche_hook == "Un nom grec venu de très loin"
+    assert len(llm.appels) == 2  # la fiche, puis la réparation de l'accroche seule
+    assert "Accroche à corriger" in llm.appels[1][-1]["content"]
+    assert any("accroche trop longue (14 mots" in h for h in res.historique)
+
+
+def test_accroche_banale_reparee(tmp_path):
+    con = _base(tmp_path)
+    llm = FauxLLM(reponse(hook="Découvrez le prénom Alexandre"), "Le conquérant venu de Grèce")
+    res = produire_fiche(con, "Alexandre", llm)
+    assert res.ok and res.fiche.accroche_hook == "Le conquérant venu de Grèce"
+    assert any("banale" in h for h in res.historique)
+
+
+def test_reparation_impossible_retombe_sur_un_nouvel_essai(tmp_path):
+    con = _base(tmp_path)
+    long = " ".join(["mot"] * 14)
+    llm = FauxLLM(reponse(hook=long), long, long, reponse())
+    res = produire_fiche(con, "Alexandre", llm)
+    assert res.ok and res.tentatives == 2 and len(llm.appels) == 4
+    assert any(h.startswith("essai 1 :") for h in res.historique)
 
 
 def test_aucun_extrait_pas_d_appel(tmp_path):
@@ -207,14 +249,6 @@ def test_identifiants_retires_des_textes(tmp_path):
     assert res.ok
     assert res.fiche.origine.texte == "Issu du latin Alexander, il vient du grec ancien."
     assert "wiktionnaire-fr" not in res.fiche.origine.texte
-
-
-def test_accroche_banale_refusee_puis_corrigee(tmp_path):
-    con = _base(tmp_path)
-    llm = FauxLLM(reponse(hook="Découvrez le prénom Alexandre"), reponse())
-    res = produire_fiche(con, "Alexandre", llm)
-    assert res.ok and res.tentatives == 2
-    assert "accroche banale" in llm.appels[1][-1]["content"]
 
 
 def test_tokens_et_brut_dans_le_journal(tmp_path):
@@ -266,7 +300,7 @@ def test_journal(tmp_path):
     journal = Journal(tmp_path / "runs" / "runs.jsonl")
     produire_fiche(con, "Alexandre", FauxLLM(reponse()), journal=journal)
     ligne = json.loads((tmp_path / "runs" / "runs.jsonl").read_text(encoding="utf-8"))
-    assert ligne["ok"] and ligne["modele"] == "faux-1" and ligne["prompt"] == "fiche-v2"
+    assert ligne["ok"] and ligne["modele"] == "faux-1" and ligne["prompt"] == "fiche-v4"
     assert ligne["extraits"] == [ID_ALEX]
 
 
@@ -397,8 +431,10 @@ def test_client_openai_compatible_modes(serveur, monkeypatch):
     assert "response_format" not in charge and "Authorization" not in entetes
 
     c = creer_client("lmstudio", "m", serveur.url + "/v1", mode_json="json_object")
-    c.generer([{"role": "user", "content": "x"}])
+    c.generer([{"role": "user", "content": "x"}], {"type": "object"})
     assert serveur.requetes[-1][1]["response_format"] == {"type": "json_object"}
+    c.generer([{"role": "user", "content": "x"}])  # appel court sans schéma : texte libre
+    assert "response_format" not in serveur.requetes[-1][1]
     assert c.lister_modeles() == ["google/gemma-4-12b-qat"]
 
 

@@ -91,7 +91,7 @@ def test_reindexation_idempotente():
 def test_chaine_complete_extrait_vers_controle_qualite():
     wikitext = (
         "== {{langue|fr}} ==\n=== {{S|étymologie}} ===\n"
-        ": Du latin ''Alexander''.\n=== {{S|prénom|fr}} ===\n# Prénom.\n"
+        ": Du latin ''Alexander'' (« défenseur »).\n=== {{S|prénom|fr}} ===\n# Prénom.\n"
     )
     con = connecter()
     indexer_extraits(con, extraire_extraits("Alexandre", wikitext, annee=2026), _pack())

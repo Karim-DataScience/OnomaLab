@@ -1,3 +1,3 @@
 """OnomaLab : RAG à entrées structurées pour les vidéos de prénoms."""
 
-__version__ = "0.5.3"
+__version__ = "0.5.5"
