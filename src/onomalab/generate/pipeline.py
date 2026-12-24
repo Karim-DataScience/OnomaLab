@@ -21,7 +21,7 @@ from pydantic import BaseModel, Field, ValidationError
 from onomalab import __version__
 from onomalab.generate.contexte import ContexteFiche, construire_contexte, incertitude_de
 from onomalab.generate.llm import ClientLLM, ErreurLLM, aplatir_schema, extraire_json
-from onomalab.qa.checks import ACCROCHES_BANALES, verifier_fiche
+from onomalab.qa.checks import ACCROCHES_BANALES, GLOSE, verifier_fiche
 from onomalab.rag.extraits import textes_par_id
 from onomalab.schema.fiche import HOOK_MAX_MOTS, Affirmation, Confiance, FichePrenom
 
@@ -84,6 +84,7 @@ class ResultatFiche:
     tokens_sortie: int = 0
     brut: str = ""
     historique: list[str] = field(default_factory=list)
+    signification_retiree: bool = False
 
     @property
     def ok(self) -> bool:
@@ -174,6 +175,27 @@ def construire_fiche(ctx: ContexteFiche, sortie: SortieLLM) -> FichePrenom:
         popularite=ctx.popularite,
         alertes=list(dict.fromkeys(alertes)),
     )
+
+
+ALERTE_RETRAIT = (
+    "signification retirée par le code (non attestée) : vérifier que l'origine "
+    "et l'accroche ne l'affirment pas"
+)
+
+
+def _retirer_signification(ctx: ContexteFiche, sortie: SortieLLM, dernier: bool) -> bool:
+    """Met la signification à null au lieu de refuser toute la fiche.
+
+    Immédiatement si aucun extrait ne contient de sens entre guillemets ; au dernier essai
+    si le modèle en a un à disposition mais persiste à citer un autre extrait.
+    """
+    if sortie.signification is None:
+        return False
+    avec_glose = {e.extrait_id for e in ctx.extraits if GLOSE.search(e.texte)}
+    if avec_glose and (not dernier or avec_glose & set(sortie.signification.extrait_ids)):
+        return False
+    sortie.signification = None
+    return True
 
 
 def _probleme_accroche(hook: str) -> str | None:
@@ -312,10 +334,20 @@ def _generer(
             tokens += tokens_hook
             historique.extend(f"essai {essai} : {t}" for t in trace)
             sortie.accroche_hook = hook
+            retiree = _retirer_signification(ctx, sortie, dernier=essai == essais)
             fiche = construire_fiche(ctx, sortie)
+            if retiree:
+                fiche.alertes.append(ALERTE_RETRAIT)
+                historique.append(f"essai {essai} : signification retirée par le code")
             problemes = verifier_fiche(fiche, textes)
             if not problemes:
-                return ResultatFiche(ctx.prenom, fiche, tentatives=essai, tokens_sortie=tokens)
+                return ResultatFiche(
+                    ctx.prenom,
+                    fiche,
+                    tentatives=essai,
+                    tokens_sortie=tokens,
+                    signification_retiree=retiree,
+                )
         except ErreurLLM as e:
             if not compte:
                 tokens += _tokens(client)  # une réponse tronquée a quand même consommé des tokens

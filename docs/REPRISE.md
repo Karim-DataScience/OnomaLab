@@ -68,6 +68,14 @@ Base : `data/processed/onomalab.duckdb` (tables `naissances`, `extraits`, et `wd
 Choix provisoire : **qwen3:8b via Ollama, raisonnement coupé**. Réserve : le prompt a été réglé sur
 ces 6 prénoms ; confirmer sur 30 autres et relire des fiches à la main.
 
+### 30 prénoms (24 décembre, avant retrait automatique de la signification)
+| Modèle | Fiches | Au 1er essai | Durée moyenne (max) |
+|---|---|---|---|
+| qwen3:8b Ollama | 19/30 | 16/30 | 8,3 à 9,5 s (41,8 s au dernier passage) |
+| gemma-3-12b LM Studio | 29/30 | 20/30 | 10,5 s (61,3 s) |
+Les 12 refus (11 qwen, 1 gemma) portent sur des prénoms sans aucun sens entre guillemets.
+Depuis : la signification non attestée est retirée par le code. À remesurer.
+
 ## 7. Constats sur les données
 - Environ 42 % des extraits ont un sens entre guillemets ; 16 pages sur 101 sans étymologie prénom
   (Robert, Luna, Anis, Amira, Livio, Loris, Tess…). La signification restera vide pour beaucoup de fiches.

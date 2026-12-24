@@ -1,0 +1,104 @@
+{
+ "fournisseur": "lmstudio",
+ "modele": "google/gemma-3-12b",
+ "prompt": "fiche-v2",
+ "date": "2026-12-22T12:38:22+00:00",
+ "prenoms": 6,
+ "fiches_ok": 3,
+ "taux_ok": 0.5,
+ "refus": {
+  "contrôles non satisfaits": 2,
+  "fournisseur en erreur": 1
+ },
+ "significations_inventees": 0,
+ "significations_manquees": 1,
+ "essais_moyens": 2.5,
+ "duree_moyenne_s": 78.33,
+ "tokens_moyens": 348.33,
+ "lignes": [
+  {
+   "prenom": "Alexandre",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "tentatives": 3,
+   "duree_s": 47.15,
+   "tokens_sortie": 401,
+   "signification": false,
+   "glose_dans_les_sources": false,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Adam",
+   "ok": false,
+   "raison": "contrôles non satisfaits",
+   "problemes": [
+    "accroche_hook : Value error, accroche trop longue (14 mots, maximum 11)"
+   ],
+   "tentatives": 3,
+   "duree_s": 50.27,
+   "tokens_sortie": 446,
+   "signification": false,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Anne",
+   "ok": false,
+   "raison": "contrôles non satisfaits",
+   "problemes": [
+    "accroche_hook : Value error, accroche trop longue (13 mots, maximum 11)"
+   ],
+   "tentatives": 3,
+   "duree_s": 52.55,
+   "tokens_sortie": 419,
+   "signification": false,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Alain",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "tentatives": 2,
+   "duree_s": 44.53,
+   "tokens_sortie": 330,
+   "signification": false,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": true
+  },
+  {
+   "prenom": "Bernard",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "HTTP 400 sur http://localhost:1234/v1/chat/completions : {\"error\":\"terminated\"}"
+   ],
+   "tentatives": 2,
+   "duree_s": 29.73,
+   "tokens_sortie": 310,
+   "signification": false,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Léa",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "tentatives": 2,
+   "duree_s": 245.73,
+   "tokens_sortie": 314,
+   "signification": false,
+   "glose_dans_les_sources": false,
+   "signification_inventee": false,
+   "signification_manquee": false
+  }
+ ]
+}

@@ -1,0 +1,111 @@
+{
+ "fournisseur": "ollama",
+ "modele": "qwen2.5:7b",
+ "temperature": 0.0,
+ "prompt": "fiche-v3",
+ "date": "2026-12-22T23:02:44+00:00",
+ "prenoms": 6,
+ "fiches_ok": 4,
+ "taux_ok": 0.667,
+ "refus": {
+  "réponse tronquée ou vide": 2
+ },
+ "significations_inventees": 0,
+ "significations_manquees": 2,
+ "essais_moyens": 1.33,
+ "duree_moyenne_s": 21.49,
+ "tokens_moyens": 156.25,
+ "lignes": [
+  {
+   "prenom": "Alexandre",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 52.64,
+   "tokens_sortie": 112,
+   "signification": false,
+   "glose_dans_les_sources": false,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Adam",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [
+    "essai 1 : origine : copie de 14 mots consécutifs depuis 'wiktionnaire-fr:Adam#1'",
+    "essai 2 : origine : copie de 14 mots consécutifs depuis 'wiktionnaire-fr:Adam#1'"
+   ],
+   "tentatives": 3,
+   "duree_s": 11.53,
+   "tokens_sortie": 311,
+   "signification": false,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": true
+  },
+  {
+   "prenom": "Anne",
+   "ok": false,
+   "raison": "réponse tronquée ou vide",
+   "problemes": [
+    "réponse tronquée : le plafond de tokens a été atteint avant la fin du JSON. Un modèle à raisonnement dépense ses tokens à réfléchir : augmenter --max-tokens, choisir un modèle sans raisonnement, ou --sans-raisonnement (Ollama)"
+   ],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 28.43,
+   "tokens_sortie": 1500,
+   "signification": false,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Alain",
+   "ok": false,
+   "raison": "réponse tronquée ou vide",
+   "problemes": [
+    "réponse tronquée : le plafond de tokens a été atteint avant la fin du JSON. Un modèle à raisonnement dépense ses tokens à réfléchir : augmenter --max-tokens, choisir un modèle sans raisonnement, ou --sans-raisonnement (Ollama)"
+   ],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 28.48,
+   "tokens_sortie": 1500,
+   "signification": false,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Bernard",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 3.94,
+   "tokens_sortie": 99,
+   "signification": false,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": true
+  },
+  {
+   "prenom": "Léa",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 3.93,
+   "tokens_sortie": 103,
+   "signification": false,
+   "glose_dans_les_sources": false,
+   "signification_inventee": false,
+   "signification_manquee": false
+  }
+ ]
+}

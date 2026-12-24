@@ -127,23 +127,29 @@ def test_signification_fournie(tmp_path):
     assert "signification non attestée dans les sources" not in res.fiche.alertes
 
 
-def test_signification_sans_glose_refusee(tmp_path):
-    """Un modèle qui « connaît » le sens (mistral : Alexandre, défenseur des hommes) est refusé."""
-    con = _base(tmp_path)  # l'extrait d'Alexandre n'a aucun sens entre guillemets
-    sig = {"texte": "Défenseur des hommes.", "extrait_ids": [ID_ALEX], "confiance": "atteste"}
-    llm = FauxLLM(reponse(signification=sig), reponse())
-    res = produire_fiche(con, "Alexandre", llm)
-    assert res.ok and res.tentatives == 2 and res.fiche.signification is None
-    assert "aucun extrait cité ne donne un sens" in llm.appels[1][-1]["content"]
-
-
-def test_source_vide_pour_la_signification_guide_vers_null(tmp_path):
+def test_signification_sans_glose_retiree_sans_nouvel_essai(tmp_path):
+    """Aucun sens entre guillemets dans les extraits : le code met null, la fiche est gardée."""
     con = _base(tmp_path)
-    sig = {"texte": "Un sens inventé.", "extrait_ids": [""], "confiance": "atteste"}
-    llm = FauxLLM(reponse(signification=sig), reponse())
+    sig = {"texte": "Défenseur des hommes.", "extrait_ids": [ID_ALEX], "confiance": "atteste"}
+    llm = FauxLLM(reponse(signification=sig))
     res = produire_fiche(con, "Alexandre", llm)
-    assert res.ok and res.tentatives == 2
-    assert 'mets "signification" à null' in llm.appels[1][-1]["content"]
+    assert res.ok and res.tentatives == 1 and res.fiche.signification is None
+    assert res.signification_retiree and len(llm.appels) == 1
+    assert any("retirée par le code" in a for a in res.fiche.alertes)
+
+
+def test_signification_mal_citee_reessayee_puis_retiree(tmp_path):
+    """Un sens existe mais le modèle cite l'autre extrait : on réessaie, puis on retire."""
+    extraits = [
+        _extrait("Alexandre", TEXTE_ALEX),
+        _extrait("Alexandre", "Formé d'un mot signifiant « homme ».", idx=2),
+    ]
+    con = _base(tmp_path, extraits)
+    sig = {"texte": "Un sens inventé.", "extrait_ids": [ID_ALEX], "confiance": "atteste"}
+    llm = FauxLLM(*[reponse(signification=sig)] * 3)
+    res = produire_fiche(con, "Alexandre", llm)
+    assert res.ok and res.tentatives == 3 and res.signification_retiree
+    assert "aucun extrait cité ne donne un sens" in llm.appels[1][-1]["content"]
 
 
 def test_incertitude_force_le_doute(tmp_path):

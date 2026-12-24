@@ -1,0 +1,119 @@
+{
+ "fournisseur": "ollama",
+ "modele": "mistral:latest",
+ "temperature": 0.0,
+ "prompt": "fiche-v3",
+ "date": "2026-12-22T23:06:17+00:00",
+ "prenoms": 6,
+ "fiches_ok": 6,
+ "taux_ok": 1.0,
+ "refus": {},
+ "significations_inventees": 2,
+ "significations_manquees": 1,
+ "essais_moyens": 1.67,
+ "duree_moyenne_s": 15.37,
+ "tokens_moyens": 306.5,
+ "lignes": [
+  {
+   "prenom": "Alexandre",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [
+    "essai 1 : accroche banale (découvrez) : « Découvrez l'origine du prénom défenseur des hommes. »"
+   ],
+   "tentatives": 1,
+   "duree_s": 28.86,
+   "tokens_sortie": 185,
+   "signification": true,
+   "glose_dans_les_sources": false,
+   "signification_inventee": true,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Adam",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [
+    "essai 1 : origine : copie de 14 mots consécutifs depuis 'wiktionnaire-fr:Adam#1'"
+   ],
+   "tentatives": 2,
+   "duree_s": 11.26,
+   "tokens_sortie": 347,
+   "signification": true,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Anne",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [
+    "essai 1 : accroche trop longue (13 mots, maximum 11) : « Découvrez l'origine du prénom Anne, qui vient de l'hébreu חַנָה, signifiant 'la grâce'. »",
+    "essai 1 : origine : copie de 37 mots consécutifs depuis 'wiktionnaire-fr:Anne#1'",
+    "essai 2 : accroche banale (découvrez) : « Découvrez l'histoire de ce prénom qui signifie 'la grâce'. »"
+   ],
+   "tentatives": 2,
+   "duree_s": 16.32,
+   "tokens_sortie": 403,
+   "signification": true,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Alain",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [
+    "essai 1 : accroche banale (découvrez) : « Découvrez l'origine celtique du prénom Alain. »",
+    "essai 1 : origine : copie de 14 mots consécutifs depuis 'wiktionnaire-fr:Alain#1'"
+   ],
+   "tentatives": 2,
+   "duree_s": 12.06,
+   "tokens_sortie": 308,
+   "signification": false,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": true
+  },
+  {
+   "prenom": "Bernard",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [
+    "essai 1 : accroche trop longue (14 mots, maximum 11) : « Un prénom qui veut dire « fort ours » : découvrez sa véritable origine. »",
+    "essai 1 : origine : copie de 16 mots consécutifs depuis 'wiktionnaire-fr:Bernard#1'",
+    "essai 2 : accroche trop longue (14 mots, maximum 11) : « Un prénom qui veut dire « fort ours » : découvrez sa véritable origine. »"
+   ],
+   "tentatives": 2,
+   "duree_s": 15.94,
+   "tokens_sortie": 391,
+   "signification": true,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Léa",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [
+    "essai 1 : accroche trop longue (12 mots, maximum 11) : « Un prénom féminin, le pendant féminin du prénom Léo, issu du lion. »"
+   ],
+   "tentatives": 1,
+   "duree_s": 7.75,
+   "tokens_sortie": 205,
+   "signification": true,
+   "glose_dans_les_sources": false,
+   "signification_inventee": true,
+   "signification_manquee": false
+  }
+ ]
+}

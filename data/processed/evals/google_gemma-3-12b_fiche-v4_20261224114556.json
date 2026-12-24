@@ -1,0 +1,110 @@
+{
+ "fournisseur": "lmstudio",
+ "modele": "google/gemma-3-12b",
+ "temperature": 0.0,
+ "prompt": "fiche-v4",
+ "date": "2026-12-24T11:45:56+00:00",
+ "prenoms": 6,
+ "fiches_ok": 6,
+ "taux_ok": 1.0,
+ "refus": {},
+ "significations_inventees": 0,
+ "significations_manquees": 0,
+ "essais_moyens": 1.33,
+ "duree_moyenne_s": 14.04,
+ "tokens_moyens": 261.5,
+ "debit_tokens_par_s": 18.6,
+ "lignes": [
+  {
+   "prenom": "Alexandre",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [
+    "essai 1 : signification : aucun extrait cité ne donne un sens entre guillemets « … » ; si le sens n'est pas dans les extraits, mets \"signification\" à null"
+   ],
+   "tentatives": 2,
+   "duree_s": 37.5,
+   "tokens_sortie": 334,
+   "signification": false,
+   "glose_dans_les_sources": false,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Adam",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [
+    "essai 1 : accroche trop longue (14 mots, maximum 11) : « Il est le premier homme de la Bible, mais d'où vient son nom ? »",
+    "essai 1 : accroche trop longue (12 mots, maximum 11) : « Le premier homme de la Bible : d'où vient son nom ? »"
+   ],
+   "tentatives": 1,
+   "duree_s": 12.47,
+   "tokens_sortie": 216,
+   "signification": true,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Anne",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 6.94,
+   "tokens_sortie": 202,
+   "signification": true,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Alain",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 6.49,
+   "tokens_sortie": 190,
+   "signification": true,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Bernard",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 7.39,
+   "tokens_sortie": 211,
+   "signification": true,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Léa",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [
+    "essai 1 : signification : aucun extrait cité ne donne un sens entre guillemets « … » ; si le sens n'est pas dans les extraits, mets \"signification\" à null"
+   ],
+   "tentatives": 2,
+   "duree_s": 13.45,
+   "tokens_sortie": 416,
+   "signification": false,
+   "glose_dans_les_sources": false,
+   "signification_inventee": false,
+   "signification_manquee": false
+  }
+ ]
+}

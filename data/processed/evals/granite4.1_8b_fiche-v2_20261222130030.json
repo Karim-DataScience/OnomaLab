@@ -1,0 +1,110 @@
+{
+ "fournisseur": "ollama",
+ "modele": "granite4.1:8b",
+ "temperature": 0.0,
+ "prompt": "fiche-v2",
+ "date": "2026-12-22T13:00:30+00:00",
+ "prenoms": 6,
+ "fiches_ok": 0,
+ "taux_ok": 0.0,
+ "refus": {
+  "fournisseur en erreur": 6
+ },
+ "significations_inventees": 0,
+ "significations_manquees": 0,
+ "essais_moyens": 1.0,
+ "duree_moyenne_s": 3.21,
+ "tokens_moyens": null,
+ "lignes": [
+  {
+   "prenom": "Alexandre",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "HTTP 500 sur http://localhost:11434/api/chat : {\"error\":\"llama-server process has terminated: exit status 1: cudaMalloc failed: out of memory\\nggml_backend_buft_alloc_buffer_n_default: failed to allocate CUDA0 buffer of size 5113135104\\nerror loading model: unable to allocate CUDA0 buffer\"}"
+   ],
+   "tentatives": 1,
+   "duree_s": 3.43,
+   "tokens_sortie": 0,
+   "signification": false,
+   "glose_dans_les_sources": false,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Adam",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "HTTP 500 sur http://localhost:11434/api/chat : {\"error\":\"llama-server process has terminated: exit status 1: cudaMalloc failed: out of memory\\nggml_backend_buft_alloc_buffer_n_default: failed to allocate CUDA0 buffer of size 5113135104\\nerror loading model: unable to allocate CUDA0 buffer\"}"
+   ],
+   "tentatives": 1,
+   "duree_s": 3.16,
+   "tokens_sortie": 0,
+   "signification": false,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Anne",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "HTTP 500 sur http://localhost:11434/api/chat : {\"error\":\"llama-server process has terminated: exit status 1: cudaMalloc failed: out of memory\\nggml_backend_buft_alloc_buffer_n_default: failed to allocate CUDA0 buffer of size 5113135104\\nerror loading model: unable to allocate CUDA0 buffer\"}"
+   ],
+   "tentatives": 1,
+   "duree_s": 3.15,
+   "tokens_sortie": 0,
+   "signification": false,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Alain",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "HTTP 500 sur http://localhost:11434/api/chat : {\"error\":\"llama-server process has terminated: exit status 1: cudaMalloc failed: out of memory\\nggml_backend_buft_alloc_buffer_n_default: failed to allocate CUDA0 buffer of size 5113135104\\nerror loading model: unable to allocate CUDA0 buffer\"}"
+   ],
+   "tentatives": 1,
+   "duree_s": 3.17,
+   "tokens_sortie": 0,
+   "signification": false,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Bernard",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "HTTP 500 sur http://localhost:11434/api/chat : {\"error\":\"llama-server process has terminated: exit status 1: cudaMalloc failed: out of memory\\nggml_backend_buft_alloc_buffer_n_default: failed to allocate CUDA0 buffer of size 5113135104\\nerror loading model: unable to allocate CUDA0 buffer\"}"
+   ],
+   "tentatives": 1,
+   "duree_s": 3.18,
+   "tokens_sortie": 0,
+   "signification": false,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Léa",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "HTTP 500 sur http://localhost:11434/api/chat : {\"error\":\"llama-server process has terminated: exit status 1: cudaMalloc failed: out of memory\\nggml_backend_buft_alloc_buffer_n_default: failed to allocate CUDA0 buffer of size 5113135104\\nerror loading model: unable to allocate CUDA0 buffer\"}"
+   ],
+   "tentatives": 1,
+   "duree_s": 3.16,
+   "tokens_sortie": 0,
+   "signification": false,
+   "glose_dans_les_sources": false,
+   "signification_inventee": false,
+   "signification_manquee": false
+  }
+ ]
+}

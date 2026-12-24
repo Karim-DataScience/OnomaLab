@@ -1,0 +1,113 @@
+{
+ "fournisseur": "lmstudio",
+ "modele": "google/gemma-3-12b",
+ "temperature": 0.0,
+ "prompt": "fiche-v3",
+ "date": "2026-12-22T23:00:14+00:00",
+ "prenoms": 6,
+ "fiches_ok": 5,
+ "taux_ok": 0.833,
+ "refus": {
+  "contrôles non satisfaits": 1
+ },
+ "significations_inventees": 1,
+ "significations_manquees": 0,
+ "essais_moyens": 1.33,
+ "duree_moyenne_s": 23.98,
+ "tokens_moyens": 211.4,
+ "lignes": [
+  {
+   "prenom": "Alexandre",
+   "ok": false,
+   "raison": "contrôles non satisfaits",
+   "problemes": [
+    "signification : identifiants d'extrait inconnus [''] ; valides : ['wiktionnaire-fr:Alexandre#1']"
+   ],
+   "historique": [
+    "essai 1 : signification : identifiants d'extrait inconnus [''] ; valides : ['wiktionnaire-fr:Alexandre#1']",
+    "essai 2 : signification : identifiants d'extrait inconnus [''] ; valides : ['wiktionnaire-fr:Alexandre#1']",
+    "essai 3 : signification : identifiants d'extrait inconnus [''] ; valides : ['wiktionnaire-fr:Alexandre#1']"
+   ],
+   "tentatives": 3,
+   "duree_s": 90.66,
+   "tokens_sortie": 490,
+   "signification": false,
+   "glose_dans_les_sources": false,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Adam",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [
+    "essai 1 : accroche trop longue (14 mots, maximum 11) : « Il est le premier homme de la Bible, mais d'où vient son nom ? »",
+    "essai 1 : accroche trop longue (12 mots, maximum 11) : « Le premier homme de la Bible : d'où vient son nom ? »"
+   ],
+   "tentatives": 1,
+   "duree_s": 14.24,
+   "tokens_sortie": 215,
+   "signification": true,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Anne",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 8.95,
+   "tokens_sortie": 184,
+   "signification": true,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Alain",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 9.49,
+   "tokens_sortie": 210,
+   "signification": true,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Bernard",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 9.82,
+   "tokens_sortie": 215,
+   "signification": true,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Léa",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 10.74,
+   "tokens_sortie": 233,
+   "signification": true,
+   "glose_dans_les_sources": false,
+   "signification_inventee": true,
+   "signification_manquee": false
+  }
+ ]
+}

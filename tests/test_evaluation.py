@@ -22,14 +22,13 @@ def test_mesures_de_l_evaluation(tmp_path):
     sig = {"texte": "Un défenseur.", "extrait_ids": [ID_ALEX], "confiance": "atteste"}
     llm = FauxLLM(reponse(signification=sig))  # invente un sens absent des extraits d'Alexandre
     rapport = evaluer(con, llm, ["Alexandre", "Zzz"], journal=Journal(tmp_path / "r.jsonl"))
-    assert rapport["prenoms"] == 2 and rapport["fiches_ok"] == 0
-    assert rapport["refus"] == {
-        "contrôles non satisfaits": 1,
-        "non attesté : aucun extrait indexé": 1,
-    }
-    assert "aucun extrait cité ne donne un sens" in rapport["lignes"][0]["problemes"][0]
+    assert rapport["prenoms"] == 2 and rapport["fiches_ok"] == 1
+    assert rapport["refus"] == {"non attesté : aucun extrait indexé": 1}
+    assert rapport["significations_retirees"] == 1 and rapport["significations_inventees"] == 0
+    assert rapport["fiches_premier_essai"] == 1
     texte = resume(rapport)
-    assert "Fiches produites : 0/2" in texte
+    assert "Fiches produites : 1/2" in texte
+    assert "Significations retirées par le code : 1" in texte
     assert "Refusés :" in texte and "Zzz" in texte and "aucun extrait indexé" in texte
     assert "debit_tokens_par_s" in rapport and "débit approx." in texte
 

@@ -2,7 +2,12 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions sémantiques.
 
-## [0.5.5] - À dater au tag
+## [0.5.6] - 2026-12-24
+### Changé
+- Une signification sans sens entre guillemets est mise à `null` par le code (avec alerte) au lieu de faire refuser la fiche.
+- `onomalab-eval` affiche les fiches au premier essai et les significations retirées.
+
+## [0.5.5] - 2026-12-24
 ### Corrigé
 - Une signification n'est acceptée que si un extrait cité donne un sens entre guillemets (« terre », « cerf »). Constat sur 6 prénoms : mistral a écrit « défenseur des hommes » pour Alexandre alors qu'aucun extrait ne le dit, gemma-3 et mistral ont tiré le sens de Léa d'une phrase du Wiktionnaire consacrée à Léo. Ces fiches sont maintenant refusées et le modèle est renvoyé vers `null`.
 - Une signification citant un identifiant vide (`['']`) renvoie une consigne claire (« mets null ») au lieu d'un échec répété.

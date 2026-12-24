@@ -1,0 +1,473 @@
+{
+ "fournisseur": "lmstudio",
+ "modele": "google/gemma-3-12b",
+ "temperature": 0.0,
+ "prompt": "fiche-v4",
+ "date": "2026-12-24T12:45:12+00:00",
+ "prenoms": 30,
+ "fiches_ok": 29,
+ "taux_ok": 0.967,
+ "refus": {
+  "contrôles non satisfaits": 1
+ },
+ "significations_inventees": 0,
+ "significations_manquees": 0,
+ "essais_moyens": 1.37,
+ "duree_moyenne_s": 10.45,
+ "tokens_moyens": 231.41,
+ "debit_tokens_par_s": 22.9,
+ "lignes": [
+  {
+   "prenom": "Alexandre",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [
+    "essai 1 : signification : aucun extrait cité ne donne un sens entre guillemets « … » ; si le sens n'est pas dans les extraits, mets \"signification\" à null"
+   ],
+   "tentatives": 2,
+   "duree_s": 61.25,
+   "tokens_sortie": 334,
+   "signification": false,
+   "glose_dans_les_sources": false,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Inès",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 8.78,
+   "tokens_sortie": 269,
+   "signification": true,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Clara",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [
+    "essai 1 : signification : aucun extrait cité ne donne un sens entre guillemets « … » ; si le sens n'est pas dans les extraits, mets \"signification\" à null"
+   ],
+   "tentatives": 2,
+   "duree_s": 11.08,
+   "tokens_sortie": 284,
+   "signification": false,
+   "glose_dans_les_sources": false,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Jade",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [
+    "essai 1 : signification : aucun extrait cité ne donne un sens entre guillemets « … » ; si le sens n'est pas dans les extraits, mets \"signification\" à null"
+   ],
+   "tentatives": 2,
+   "duree_s": 9.85,
+   "tokens_sortie": 255,
+   "signification": false,
+   "glose_dans_les_sources": false,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "René",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 6.66,
+   "tokens_sortie": 199,
+   "signification": true,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Alain",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 7.13,
+   "tokens_sortie": 215,
+   "signification": true,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Johan",
+   "ok": false,
+   "raison": "contrôles non satisfaits",
+   "problemes": [
+    "signification : aucun extrait cité ne donne un sens entre guillemets « … » ; si le sens n'est pas dans les extraits, mets \"signification\" à null"
+   ],
+   "historique": [
+    "essai 1 : signification : aucun extrait cité ne donne un sens entre guillemets « … » ; si le sens n'est pas dans les extraits, mets \"signification\" à null",
+    "essai 2 : signification : aucun extrait cité ne donne un sens entre guillemets « … » ; si le sens n'est pas dans les extraits, mets \"signification\" à null",
+    "essai 3 : signification : aucun extrait cité ne donne un sens entre guillemets « … » ; si le sens n'est pas dans les extraits, mets \"signification\" à null"
+   ],
+   "tentatives": 3,
+   "duree_s": 16.93,
+   "tokens_sortie": 473,
+   "signification": false,
+   "glose_dans_les_sources": false,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Anne",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 7.2,
+   "tokens_sortie": 206,
+   "signification": true,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Sylvie",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [
+    "essai 1 : signification : aucun extrait cité ne donne un sens entre guillemets « … » ; si le sens n'est pas dans les extraits, mets \"signification\" à null"
+   ],
+   "tentatives": 2,
+   "duree_s": 11.72,
+   "tokens_sortie": 331,
+   "signification": false,
+   "glose_dans_les_sources": false,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Hugo",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 6.14,
+   "tokens_sortie": 123,
+   "signification": false,
+   "glose_dans_les_sources": false,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Thomas",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [
+    "essai 1 : accroche trop longue (12 mots, maximum 11) : « Ce prénom signifie « jumeau », mais d'où vient ce lien ? »"
+   ],
+   "tentatives": 1,
+   "duree_s": 8.91,
+   "tokens_sortie": 206,
+   "signification": true,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Clément",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [
+    "essai 1 : signification : aucun extrait cité ne donne un sens entre guillemets « … » ; si le sens n'est pas dans les extraits, mets \"signification\" à null"
+   ],
+   "tentatives": 2,
+   "duree_s": 11.85,
+   "tokens_sortie": 310,
+   "signification": false,
+   "glose_dans_les_sources": false,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Daniel",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 4.85,
+   "tokens_sortie": 113,
+   "signification": false,
+   "glose_dans_les_sources": false,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Jeanne",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [
+    "essai 1 : signification : aucun extrait cité ne donne un sens entre guillemets « … » ; si le sens n'est pas dans les extraits, mets \"signification\" à null"
+   ],
+   "tentatives": 2,
+   "duree_s": 11.06,
+   "tokens_sortie": 291,
+   "signification": false,
+   "glose_dans_les_sources": false,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Raphaël",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 7.13,
+   "tokens_sortie": 196,
+   "signification": true,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Clovis",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 7.64,
+   "tokens_sortie": 222,
+   "signification": true,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Sarah",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 7.97,
+   "tokens_sortie": 238,
+   "signification": true,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Maxime",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [
+    "essai 1 : signification : aucun extrait cité ne donne un sens entre guillemets « … » ; si le sens n'est pas dans les extraits, mets \"signification\" à null"
+   ],
+   "tentatives": 2,
+   "duree_s": 10.52,
+   "tokens_sortie": 267,
+   "signification": false,
+   "glose_dans_les_sources": false,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Jean",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 7.05,
+   "tokens_sortie": 215,
+   "signification": true,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Gérard",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 6.53,
+   "tokens_sortie": 187,
+   "signification": true,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Yanis",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 7.19,
+   "tokens_sortie": 218,
+   "signification": true,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Pierre",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [
+    "essai 1 : signification : aucun extrait cité ne donne un sens entre guillemets « … » ; si le sens n'est pas dans les extraits, mets \"signification\" à null"
+   ],
+   "tentatives": 2,
+   "duree_s": 13.31,
+   "tokens_sortie": 405,
+   "signification": false,
+   "glose_dans_les_sources": false,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Maurice",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 5.41,
+   "tokens_sortie": 122,
+   "signification": false,
+   "glose_dans_les_sources": false,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Éric",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [
+    "essai 1 : accroche trop longue (12 mots, maximum 11) : « Ce prénom signifie 'dirigeant', mais il pourrait aussi vouloir dire autre chose. »"
+   ],
+   "tentatives": 1,
+   "duree_s": 9.95,
+   "tokens_sortie": 256,
+   "signification": true,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Éthan",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [
+    "essai 1 : signification : aucun extrait cité ne donne un sens entre guillemets « … » ; si le sens n'est pas dans les extraits, mets \"signification\" à null"
+   ],
+   "tentatives": 2,
+   "duree_s": 10.98,
+   "tokens_sortie": 299,
+   "signification": false,
+   "glose_dans_les_sources": false,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Emma",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 6.7,
+   "tokens_sortie": 207,
+   "signification": true,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "André",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [
+    "essai 1 : accroche trop longue (13 mots, maximum 11) : « Ce prénom signifie littéralement « homme », mais d'où vient ce mot ? »"
+   ],
+   "tentatives": 1,
+   "duree_s": 9.37,
+   "tokens_sortie": 212,
+   "signification": true,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "David",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 4.71,
+   "tokens_sortie": 109,
+   "signification": false,
+   "glose_dans_les_sources": false,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Ronan",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 6.17,
+   "tokens_sortie": 185,
+   "signification": true,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Georges",
+   "ok": true,
+   "raison": null,
+   "problemes": [],
+   "historique": [
+    "essai 1 : accroche trop longue (12 mots, maximum 11) : « Ce prénom est lié à l'agriculture et au travail de la terre. »"
+   ],
+   "tentatives": 1,
+   "duree_s": 9.54,
+   "tokens_sortie": 237,
+   "signification": true,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  }
+ ]
+}

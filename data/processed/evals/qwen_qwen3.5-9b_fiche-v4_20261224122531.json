@@ -1,0 +1,117 @@
+{
+ "fournisseur": "lmstudio",
+ "modele": "qwen/qwen3.5-9b",
+ "temperature": 0.0,
+ "prompt": "fiche-v4",
+ "date": "2026-12-24T12:25:31+00:00",
+ "prenoms": 6,
+ "fiches_ok": 0,
+ "taux_ok": 0.0,
+ "refus": {
+  "fournisseur en erreur": 6
+ },
+ "significations_inventees": 0,
+ "significations_manquees": 0,
+ "essais_moyens": 1.0,
+ "duree_moyenne_s": 302.07,
+ "tokens_moyens": null,
+ "debit_tokens_par_s": 0.0,
+ "lignes": [
+  {
+   "prenom": "Alexandre",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "connexion impossible à http://localhost:1234/v1/chat/completions : timed out"
+   ],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 302.12,
+   "tokens_sortie": 0,
+   "signification": false,
+   "glose_dans_les_sources": false,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Adam",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "connexion impossible à http://localhost:1234/v1/chat/completions : timed out"
+   ],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 302.05,
+   "tokens_sortie": 0,
+   "signification": false,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Anne",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "connexion impossible à http://localhost:1234/v1/chat/completions : timed out"
+   ],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 302.08,
+   "tokens_sortie": 0,
+   "signification": false,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Alain",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "connexion impossible à http://localhost:1234/v1/chat/completions : timed out"
+   ],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 302.08,
+   "tokens_sortie": 0,
+   "signification": false,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Bernard",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "connexion impossible à http://localhost:1234/v1/chat/completions : timed out"
+   ],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 302.05,
+   "tokens_sortie": 0,
+   "signification": false,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Léa",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "connexion impossible à http://localhost:1234/v1/chat/completions : timed out"
+   ],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 302.05,
+   "tokens_sortie": 0,
+   "signification": false,
+   "glose_dans_les_sources": false,
+   "signification_inventee": false,
+   "signification_manquee": false
+  }
+ ]
+}

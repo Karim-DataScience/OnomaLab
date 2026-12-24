@@ -1,0 +1,533 @@
+{
+ "fournisseur": "ollama",
+ "modele": "qwen3:8b",
+ "temperature": 0.0,
+ "prompt": "fiche-v4",
+ "date": "2026-12-24T22:20:57+00:00",
+ "prenoms": 30,
+ "fiches_ok": 0,
+ "taux_ok": 0.0,
+ "refus": {
+  "fournisseur en erreur": 30
+ },
+ "significations_inventees": 0,
+ "fiches_premier_essai": 0,
+ "significations_retirees": 0,
+ "significations_manquees": 0,
+ "essais_moyens": 1.0,
+ "duree_moyenne_s": 4.07,
+ "tokens_moyens": null,
+ "debit_tokens_par_s": 0.0,
+ "lignes": [
+  {
+   "prenom": "Alexandre",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "connexion impossible à http://localhost:11434/api/chat : <urlopen error [WinError 10061] Aucune connexion n’a pu être établie car l’ordinateur cible l’a expressément refusée>"
+   ],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 4.07,
+   "tokens_sortie": 0,
+   "signification": false,
+   "signification_retiree": false,
+   "glose_dans_les_sources": false,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Inès",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "connexion impossible à http://localhost:11434/api/chat : <urlopen error [WinError 10061] Aucune connexion n’a pu être établie car l’ordinateur cible l’a expressément refusée>"
+   ],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 4.08,
+   "tokens_sortie": 0,
+   "signification": false,
+   "signification_retiree": false,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Clara",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "connexion impossible à http://localhost:11434/api/chat : <urlopen error [WinError 10061] Aucune connexion n’a pu être établie car l’ordinateur cible l’a expressément refusée>"
+   ],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 4.05,
+   "tokens_sortie": 0,
+   "signification": false,
+   "signification_retiree": false,
+   "glose_dans_les_sources": false,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Jade",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "connexion impossible à http://localhost:11434/api/chat : <urlopen error [WinError 10061] Aucune connexion n’a pu être établie car l’ordinateur cible l’a expressément refusée>"
+   ],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 4.04,
+   "tokens_sortie": 0,
+   "signification": false,
+   "signification_retiree": false,
+   "glose_dans_les_sources": false,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "René",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "connexion impossible à http://localhost:11434/api/chat : <urlopen error [WinError 10061] Aucune connexion n’a pu être établie car l’ordinateur cible l’a expressément refusée>"
+   ],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 4.09,
+   "tokens_sortie": 0,
+   "signification": false,
+   "signification_retiree": false,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Alain",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "connexion impossible à http://localhost:11434/api/chat : <urlopen error [WinError 10061] Aucune connexion n’a pu être établie car l’ordinateur cible l’a expressément refusée>"
+   ],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 4.07,
+   "tokens_sortie": 0,
+   "signification": false,
+   "signification_retiree": false,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Johan",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "connexion impossible à http://localhost:11434/api/chat : <urlopen error [WinError 10061] Aucune connexion n’a pu être établie car l’ordinateur cible l’a expressément refusée>"
+   ],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 4.05,
+   "tokens_sortie": 0,
+   "signification": false,
+   "signification_retiree": false,
+   "glose_dans_les_sources": false,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Anne",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "connexion impossible à http://localhost:11434/api/chat : <urlopen error [WinError 10061] Aucune connexion n’a pu être établie car l’ordinateur cible l’a expressément refusée>"
+   ],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 4.07,
+   "tokens_sortie": 0,
+   "signification": false,
+   "signification_retiree": false,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Sylvie",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "connexion impossible à http://localhost:11434/api/chat : <urlopen error [WinError 10061] Aucune connexion n’a pu être établie car l’ordinateur cible l’a expressément refusée>"
+   ],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 4.06,
+   "tokens_sortie": 0,
+   "signification": false,
+   "signification_retiree": false,
+   "glose_dans_les_sources": false,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Hugo",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "connexion impossible à http://localhost:11434/api/chat : <urlopen error [WinError 10061] Aucune connexion n’a pu être établie car l’ordinateur cible l’a expressément refusée>"
+   ],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 4.08,
+   "tokens_sortie": 0,
+   "signification": false,
+   "signification_retiree": false,
+   "glose_dans_les_sources": false,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Thomas",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "connexion impossible à http://localhost:11434/api/chat : <urlopen error [WinError 10061] Aucune connexion n’a pu être établie car l’ordinateur cible l’a expressément refusée>"
+   ],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 4.07,
+   "tokens_sortie": 0,
+   "signification": false,
+   "signification_retiree": false,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Clément",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "connexion impossible à http://localhost:11434/api/chat : <urlopen error [WinError 10061] Aucune connexion n’a pu être établie car l’ordinateur cible l’a expressément refusée>"
+   ],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 4.05,
+   "tokens_sortie": 0,
+   "signification": false,
+   "signification_retiree": false,
+   "glose_dans_les_sources": false,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Daniel",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "connexion impossible à http://localhost:11434/api/chat : <urlopen error [WinError 10061] Aucune connexion n’a pu être établie car l’ordinateur cible l’a expressément refusée>"
+   ],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 4.07,
+   "tokens_sortie": 0,
+   "signification": false,
+   "signification_retiree": false,
+   "glose_dans_les_sources": false,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Jeanne",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "connexion impossible à http://localhost:11434/api/chat : <urlopen error [WinError 10061] Aucune connexion n’a pu être établie car l’ordinateur cible l’a expressément refusée>"
+   ],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 4.07,
+   "tokens_sortie": 0,
+   "signification": false,
+   "signification_retiree": false,
+   "glose_dans_les_sources": false,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Raphaël",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "connexion impossible à http://localhost:11434/api/chat : <urlopen error [WinError 10061] Aucune connexion n’a pu être établie car l’ordinateur cible l’a expressément refusée>"
+   ],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 4.05,
+   "tokens_sortie": 0,
+   "signification": false,
+   "signification_retiree": false,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Clovis",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "connexion impossible à http://localhost:11434/api/chat : <urlopen error [WinError 10061] Aucune connexion n’a pu être établie car l’ordinateur cible l’a expressément refusée>"
+   ],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 4.06,
+   "tokens_sortie": 0,
+   "signification": false,
+   "signification_retiree": false,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Sarah",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "connexion impossible à http://localhost:11434/api/chat : <urlopen error [WinError 10061] Aucune connexion n’a pu être établie car l’ordinateur cible l’a expressément refusée>"
+   ],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 4.07,
+   "tokens_sortie": 0,
+   "signification": false,
+   "signification_retiree": false,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Maxime",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "connexion impossible à http://localhost:11434/api/chat : <urlopen error [WinError 10061] Aucune connexion n’a pu être établie car l’ordinateur cible l’a expressément refusée>"
+   ],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 4.06,
+   "tokens_sortie": 0,
+   "signification": false,
+   "signification_retiree": false,
+   "glose_dans_les_sources": false,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Jean",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "connexion impossible à http://localhost:11434/api/chat : <urlopen error [WinError 10061] Aucune connexion n’a pu être établie car l’ordinateur cible l’a expressément refusée>"
+   ],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 4.06,
+   "tokens_sortie": 0,
+   "signification": false,
+   "signification_retiree": false,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Gérard",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "connexion impossible à http://localhost:11434/api/chat : <urlopen error [WinError 10061] Aucune connexion n’a pu être établie car l’ordinateur cible l’a expressément refusée>"
+   ],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 4.07,
+   "tokens_sortie": 0,
+   "signification": false,
+   "signification_retiree": false,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Yanis",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "connexion impossible à http://localhost:11434/api/chat : <urlopen error [WinError 10061] Aucune connexion n’a pu être établie car l’ordinateur cible l’a expressément refusée>"
+   ],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 4.06,
+   "tokens_sortie": 0,
+   "signification": false,
+   "signification_retiree": false,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Pierre",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "connexion impossible à http://localhost:11434/api/chat : <urlopen error [WinError 10061] Aucune connexion n’a pu être établie car l’ordinateur cible l’a expressément refusée>"
+   ],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 4.11,
+   "tokens_sortie": 0,
+   "signification": false,
+   "signification_retiree": false,
+   "glose_dans_les_sources": false,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Maurice",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "connexion impossible à http://localhost:11434/api/chat : <urlopen error [WinError 10061] Aucune connexion n’a pu être établie car l’ordinateur cible l’a expressément refusée>"
+   ],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 4.06,
+   "tokens_sortie": 0,
+   "signification": false,
+   "signification_retiree": false,
+   "glose_dans_les_sources": false,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Éric",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "connexion impossible à http://localhost:11434/api/chat : <urlopen error [WinError 10061] Aucune connexion n’a pu être établie car l’ordinateur cible l’a expressément refusée>"
+   ],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 4.06,
+   "tokens_sortie": 0,
+   "signification": false,
+   "signification_retiree": false,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Éthan",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "connexion impossible à http://localhost:11434/api/chat : <urlopen error [WinError 10061] Aucune connexion n’a pu être établie car l’ordinateur cible l’a expressément refusée>"
+   ],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 4.03,
+   "tokens_sortie": 0,
+   "signification": false,
+   "signification_retiree": false,
+   "glose_dans_les_sources": false,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Emma",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "connexion impossible à http://localhost:11434/api/chat : <urlopen error [WinError 10061] Aucune connexion n’a pu être établie car l’ordinateur cible l’a expressément refusée>"
+   ],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 4.11,
+   "tokens_sortie": 0,
+   "signification": false,
+   "signification_retiree": false,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "André",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "connexion impossible à http://localhost:11434/api/chat : <urlopen error [WinError 10061] Aucune connexion n’a pu être établie car l’ordinateur cible l’a expressément refusée>"
+   ],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 4.08,
+   "tokens_sortie": 0,
+   "signification": false,
+   "signification_retiree": false,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "David",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "connexion impossible à http://localhost:11434/api/chat : <urlopen error [WinError 10061] Aucune connexion n’a pu être établie car l’ordinateur cible l’a expressément refusée>"
+   ],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 4.04,
+   "tokens_sortie": 0,
+   "signification": false,
+   "signification_retiree": false,
+   "glose_dans_les_sources": false,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Ronan",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "connexion impossible à http://localhost:11434/api/chat : <urlopen error [WinError 10061] Aucune connexion n’a pu être établie car l’ordinateur cible l’a expressément refusée>"
+   ],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 4.11,
+   "tokens_sortie": 0,
+   "signification": false,
+   "signification_retiree": false,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  },
+  {
+   "prenom": "Georges",
+   "ok": false,
+   "raison": "fournisseur en erreur",
+   "problemes": [
+    "connexion impossible à http://localhost:11434/api/chat : <urlopen error [WinError 10061] Aucune connexion n’a pu être établie car l’ordinateur cible l’a expressément refusée>"
+   ],
+   "historique": [],
+   "tentatives": 1,
+   "duree_s": 4.1,
+   "tokens_sortie": 0,
+   "signification": false,
+   "signification_retiree": false,
+   "glose_dans_les_sources": true,
+   "signification_inventee": false,
+   "signification_manquee": false
+  }
+ ]
+}

@@ -67,6 +67,7 @@ def evaluer(
                 "duree_s": res.duree_s,
                 "tokens_sortie": res.tokens_sortie,
                 "signification": signification,
+                "signification_retiree": res.signification_retiree,
                 "glose_dans_les_sources": glose_exacts,
                 "signification_inventee": bool(signification and not glose_citee),
                 "signification_manquee": bool(res.ok and not signification and glose_exacts),
@@ -93,6 +94,8 @@ def evaluer(
         "taux_ok": round(len(ok) / n, 3) if n else None,
         "refus": refus,
         "significations_inventees": sum(x["signification_inventee"] for x in ok),
+        "fiches_premier_essai": sum(x["tentatives"] == 1 for x in ok),
+        "significations_retirees": sum(x["signification_retiree"] for x in ok),
         "significations_manquees": sum(x["signification_manquee"] for x in ok),
         "essais_moyens": moyenne("tentatives", lignes),
         "duree_moyenne_s": moyenne("duree_s", lignes),
@@ -137,6 +140,8 @@ def resume(rapport: dict) -> str:
             f"Fiches produites : {rapport['fiches_ok']}/{rapport['prenoms']} "
             f"(taux {rapport['taux_ok']})",
             f"Refus : {refus}",
+            f"Fiches au premier essai : {rapport['fiches_premier_essai']}/{rapport['prenoms']}",
+            f"Significations retirées par le code : {rapport['significations_retirees']}",
             f"Significations inventées (sans glose citée) : {rapport['significations_inventees']}",
             f"Significations manquées (glose présente) : {rapport['significations_manquees']}",
             f"Essais moyens : {rapport['essais_moyens']} | durée moyenne : "
