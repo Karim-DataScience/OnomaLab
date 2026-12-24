@@ -15,3 +15,9 @@ out/
 renders/
 .mlflow/
 .DS_Store
+
+# Données dérivées (régénérables) : ne pas versionner. Les rapports d'évaluation restent suivis.
+data/processed/onomalab.duckdb
+data/processed/runs/
+data/processed/fiches/
+data/processed/*.txt

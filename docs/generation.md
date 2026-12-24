@@ -65,6 +65,21 @@ les rapports de deux modèles sont comparables.
 | qwen2.5:7b (Ollama) | v3 | 4/6 | 1,33 | 21 s | 2 réponses coupées à 1 500 tokens (boucle probable) ; 2 copies de plus de 10 mots ; 2 significations manquées |
 | mistral:latest (Ollama) | v3 | 6/6 | 1,67 | 15 s | 2 significations inventées (Alexandre : « défenseur des hommes » absent des extraits ; Léa) ; « Découvrez » ×3 ; copies jusqu'à 37 mots |
 
+
+### Prompt v4 (24 décembre, 6 prénoms, température 0)
+| Modèle (fournisseur) | Fiches | Essais | Durée moy. | Tokens moy. | Inventées | Manquées |
+|---|---|---|---|---|---|---|
+| qwen3:8b, raisonnement coupé (Ollama) | 6/6 | 1,0 | 7,2 s | 155 | 0 | 0 |
+| qwen3.5:9b, raisonnement coupé (Ollama) | 6/6 | 1,0 | 9,0 s | 151 | 0 | 2 |
+| google/gemma-3-12b (LM Studio) | 6/6 | 1,33 | 14,0 s | 262 | 0 | 0 |
+| google/gemma-4-e4b (LM Studio, raisonne) | 6/6 | 1,0 | 93,5 s | 1 041 | 0 | 0 |
+| qwen/qwen3.5-9b (LM Studio, raisonne) | 0/6 | : | 302 s | : | : | : | expiration à 300 s |
+
+- Choix provisoire : **qwen3:8b via Ollama avec `--sans-raisonnement`** (le plus rapide, aucune
+  invention, réussi du premier coup). À confirmer sur un lot plus large : le prompt a été réglé sur
+  ces 6 mêmes prénoms, donc le résultat est probablement optimiste.
+- Les modèles qui raisonnent coûtent 7 à 10 fois plus de tokens pour le même résultat ici.
+
 - Débits calculés d'après les durées et tokens des rapports (approximatifs, la lecture du prompt est
   incluse) : environ 20 tokens/s pour gemma-3-12b et mistral, environ 53 tokens/s sur les deux
   réponses coupées de qwen2.5:7b. Cohérent avec une carte portable de 12 Go.
