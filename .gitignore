@@ -20,4 +20,5 @@ renders/
 data/processed/onomalab.duckdb
 data/processed/runs/
 data/processed/fiches/
+data/processed/lot/
 data/processed/*.txt

@@ -9,6 +9,7 @@ from pathlib import Path
 from onomalab.console import utf8_stdout
 from onomalab.generate.contexte import construire_contexte
 from onomalab.generate.llm import MODES_JSON, ClientLLM, ErreurLLM, creer_client
+from onomalab.generate.lot import executer_lot
 from onomalab.generate.pipeline import Journal, construire_messages, produire_fiche
 from onomalab.ingest.insee import connecter
 
@@ -54,6 +55,11 @@ def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(description="Génère des fiches prénoms sourcées")
     p.add_argument("--prenom", nargs="*", default=[], help="un ou plusieurs prénoms (titre exact)")
     ajouter_arguments_modele(p)
+    p.add_argument(
+        "--tous",
+        action="store_true",
+        help="mode lot : tous les prénoms indexés, dans <sortie>/fiches.jsonl, avec reprise",
+    )
     p.add_argument("--lister", action="store_true", help="liste les modèles du fournisseur")
     p.add_argument(
         "--dry-run", action="store_true", help="affiche le prompt sans appeler le modèle"
@@ -85,6 +91,17 @@ def main(argv: list[str] | None = None) -> None:
     con = connecter(args.db)
     args.sortie.mkdir(parents=True, exist_ok=True)
     journal = Journal(args.journal)
+    if args.tous:
+        try:
+            bilan = executer_lot(con, client, args.sortie, args.essais, journal)
+        except ValueError as e:
+            p.exit(2, f"Erreur : {e}\n")
+        print(
+            f"\n{bilan['ecrites']} écrites, {bilan['refusees']} refusées, "
+            f"{bilan['deja']} déjà présentes dans {args.sortie / 'fiches.jsonl'}"
+        )
+        con.close()
+        return
     ok = 0
     for prenom in args.prenom:
         res = produire_fiche(con, prenom, client, essais=args.essais, journal=journal)

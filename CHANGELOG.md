@@ -2,6 +2,10 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions sémantiques.
 
+## [0.6.0] - 2026-12-24
+### Ajouté
+- `onomalab-fiche --tous` : mode lot vers `fiches.jsonl`, avec reprise et arrêt si le fournisseur est en erreur.
+
 ## [0.5.6] - 2026-12-24
 ### Changé
 - Une signification sans sens entre guillemets est mise à `null` par le code (avec alerte) au lieu de faire refuser la fiche.

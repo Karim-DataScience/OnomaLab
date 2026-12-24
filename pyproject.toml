@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "onomalab"
-version = "0.5.6"
+version = "0.6.0"
 description = "RAG à entrées structurées pour produire des vidéos sourcées sur l'origine et le sens des prénoms."
 readme = "README.md"
 requires-python = ">=3.11"
