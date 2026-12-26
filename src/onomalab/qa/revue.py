@@ -22,6 +22,7 @@ import duckdb
 
 DECISIONS = ("validee", "rejetee")
 MIN_SOURCES = 2  # pas de validation sur une source unique ; 3 et plus : bien recoupé
+APPOINT = {"superprenom"}  # affichée, mais ne compte pas dans le minimum
 
 
 def empreinte(fiche: dict) -> str:
@@ -49,7 +50,7 @@ class Revue:
         return next((x for x in self.lignes if empreinte(x["fiche"]) not in faites), None)
 
     def nb_sources(self, prenom: str) -> int:
-        return len({i.split(":")[0] for i, _ in self.extraits(prenom)})
+        return len({i.split(":")[0] for i, _ in self.extraits(prenom)} - APPOINT)
 
     def annuler(self) -> None:
         """Retire la dernière décision : la fiche redevient « à relire »."""
@@ -120,7 +121,12 @@ class Revue:
             )
             n = self.nb_sources(f["prenom"])
             bloque = "" if n >= MIN_SOURCES else "disabled"
-            corps = f"""<h1>{escape(f["prenom"])}</h1><p>Sources différentes : {n}</p>
+            motif = (
+                ""
+                if n >= MIN_SOURCES
+                else f" — <b>validation bloquée, il en faut {MIN_SOURCES}</b> (rejet possible)"
+            )
+            corps = f"""<h1>{escape(f["prenom"])}</h1><p>Sources comptées : {n}{motif}</p>
 <main><section><h2>Fiche</h2><p><b>{escape(f["accroche_hook"])}</b></p>{blocs}
 <ul>{alertes}</ul></section><section><h2>Sources</h2>{sources}</section></main>
 <form method="post"><input type="hidden" name="jeton" value="{jeton}">

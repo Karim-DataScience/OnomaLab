@@ -13,4 +13,25 @@ sources:
     statut: verifie
     licence: "CC BY-SA 4.0 (non transposée), page Wiktionnaire:Copyright"
     notes: "Attribution et partage à l'identique (voir docs/legal.md) ; passer statut à verifie après lecture."
+  # Passer à `verifie` après avoir lu la page de licence, et le noter dans DATA_LICENSES.md.
+  - id: wikipedia-fr
+    nom: Wikipédia en français
+    type: web
+    statut: verifie
+    licence: "CC BY-SA 4.0"
+  - id: wiktionary-en
+    nom: Wiktionary en anglais
+    type: dictionnaire_en_ligne
+    statut: verifie
+    licence: "CC BY-SA 4.0"
+  - id: superprenom
+    nom: Super Prénom (data.gouv.fr), source d'appoint
+    type: base_structuree
+    statut: verifie
+    licence: "Licence Ouverte 2.0"
+  - id: ferriere-1898
+    nom: Émile Ferrière, Étymologie de 400 prénoms (1898)
+    type: livre
+    statut: verifie
+    licence: "domaine public ; conditions de la numérisation à vérifier"
 notes: ""

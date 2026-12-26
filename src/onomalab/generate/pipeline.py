@@ -21,7 +21,7 @@ from pydantic import BaseModel, Field, ValidationError
 from onomalab import __version__
 from onomalab.generate.contexte import ContexteFiche, construire_contexte, incertitude_de
 from onomalab.generate.llm import ClientLLM, ErreurLLM, aplatir_schema, extraire_json
-from onomalab.qa.checks import ACCROCHES_BANALES, GLOSE, verifier_fiche
+from onomalab.qa.checks import ACCROCHES_BANALES, porte_un_sens, verifier_fiche
 from onomalab.rag.extraits import textes_par_id
 from onomalab.schema.fiche import HOOK_MAX_MOTS, Affirmation, Confiance, FichePrenom
 
@@ -191,7 +191,7 @@ def _retirer_signification(ctx: ContexteFiche, sortie: SortieLLM, dernier: bool)
     """
     if sortie.signification is None:
         return False
-    avec_glose = {e.extrait_id for e in ctx.extraits if GLOSE.search(e.texte)}
+    avec_glose = {e.extrait_id for e in ctx.extraits if porte_un_sens(e.extrait_id, e.texte)}
     if avec_glose and (not dernier or avec_glose & set(sortie.signification.extrait_ids)):
         return False
     sortie.signification = None

@@ -13,6 +13,13 @@ GLOSE = re.compile(r"«[^»]{2,}»|“[^”]{2,}”")  # sens donné entre guill
 AFFIRME_UN_SENS = re.compile(r"signifie\b|signifiant|veu(?:t|lent) dire|désignant", re.IGNORECASE)
 GLOSE_ENTRE_PARENTHESES = re.compile(r"\([a-zàâçéèêëîïôûù ]{3,}\)")  # leo (lion)
 
+# Dictionnaires de prénoms : chaque article donne le sens, sans guillemets
+DICTIONNAIRES = ("ferriere-1898:",)
+
+
+def porte_un_sens(extrait_id: str, texte: str) -> bool:
+    return extrait_id.startswith(DICTIONNAIRES) or bool(GLOSE.search(texte))
+
 
 def verifier_fiche(
     fiche: FichePrenom,
@@ -47,7 +54,9 @@ def verifier_fiche(
                 )
         if aff.confiance == "debattu" and not fiche.alertes:
             problemes.append(f"{nom} : confiance 'debattu' sans alerte explicite")
-    if not any(GLOSE.search(t) or GLOSE_ENTRE_PARENTHESES.search(t) for t in extraits.values()):
+    if not any(
+        porte_un_sens(i, t) or GLOSE_ENTRE_PARENTHESES.search(t) for i, t in extraits.items()
+    ):
         for nom, texte in (
             ("origine", fiche.origine.texte),
             ("anecdote", fiche.anecdote.texte if fiche.anecdote else ""),
@@ -60,8 +69,8 @@ def verifier_fiche(
                 )
     sig = fiche.signification
     if sig is not None:
-        textes = [extraits.get(src.extrait_id, "") for src in sig.sources]
-        if not any(GLOSE.search(t) for t in textes):
+        ids = [src.extrait_id for src in sig.sources]
+        if not any(porte_un_sens(i, extraits.get(i, "")) for i in ids):
             problemes.append(
                 "signification : aucun extrait cité ne donne un sens entre guillemets « … » ; "
                 'si le sens n\'est pas dans les extraits, mets "signification" à null'

@@ -2,6 +2,20 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions sémantiques.
 
+## [0.10.1] - 2026-12-26
+### Corrigé
+- Relecture : la page explique pourquoi la validation est bloquée.
+
+## [0.10.0] - 2026-12-26
+### Ajouté
+- Source d'appoint Super Prénom ; le livre de Ferrière peut porter une signification sans guillemets.
+### Changé
+- Jusqu'à 10 extraits par fiche.
+
+## [0.9.1] - 2026-12-26
+### Corrigé
+- Extraction de livre : bornes de pages (`--debut`, `--fin`), arrêt à l'article d'un prénom hors liste.
+
 ## [0.9.0] - 2026-12-26
 ### Ajouté
 - Extraction d'un dictionnaire de prénoms en PDF (`onomalab.ingest.livre`).

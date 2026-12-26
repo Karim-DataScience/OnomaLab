@@ -64,7 +64,7 @@ def construire_contexte(
     con: duckdb.DuckDBPyConnection,
     prenom: str,
     packs: tuple[str, ...] = ("francais",),
-    max_extraits: int = 6,
+    max_extraits: int = 10,
 ) -> ContexteFiche:
     extraits: dict[str, Extrait] = {}
     for pack in packs:

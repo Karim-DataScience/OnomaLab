@@ -28,6 +28,7 @@ def test_revue_valide_une_fiche_par_le_navigateur(tmp_path):
     url = f"http://127.0.0.1:{serveur.server_port}/"
     try:
         page = urlopen(url).read().decode()
+        assert "validation bloquée" not in page
         assert "&lt;b&gt;x" in page and "Du latin Alexander" in page
         champs = dict(re.findall(r'name="(jeton|cle)" value="(\w+)"', page))
         apres = urlopen(url, urlencode({**champs, "decision": "validee"}).encode()).read()

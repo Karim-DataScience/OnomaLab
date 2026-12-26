@@ -12,6 +12,12 @@ def test_decoupage_par_vedette_avec_page():
     ]
 
 
+def test_article_hors_liste_et_pages_hors_bornes():
+    pages = ["Adam, hébreu, ancien.", "Agathe, grec, bonne.\nAgnès, grec, chaste."]
+    noms = {"adam": "Adam", "agathe": "Agathe"}
+    assert decouper(pages, noms, debut=2) == [("Agathe", 2, "Agathe, grec, bonne.")]
+
+
 def test_page_wikipedia_sans_etymologie_ne_compte_pas():
     assert etymologie("wikipedia-fr", "Hugo est un prénom masculin.") == ""
 
