@@ -3,6 +3,7 @@ import json
 import pytest
 
 from onomalab.generate.lot import executer_lot
+from onomalab.generate.pipeline import produire_fiche
 from tests.test_generation import FauxLLM, _base, reponse
 
 
@@ -25,3 +26,10 @@ def test_lot_refuse_de_melanger_les_modeles(tmp_path):
     llm.modele = "autre"
     with pytest.raises(ValueError, match="--sortie"):
         executer_lot(con, llm, tmp_path / "lot")
+
+
+def test_sens_affirme_dans_l_origine_sans_glose_refuse(tmp_path):
+    con = _base(tmp_path)
+    llm = FauxLLM(*[reponse(texte="Un prénom qui signifie lumière.")] * 3)
+    res = produire_fiche(con, "Alexandre", llm)
+    assert not res.ok and any("affirme un sens" in x for x in res.problemes)

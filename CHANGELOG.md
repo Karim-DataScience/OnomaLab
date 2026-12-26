@@ -2,6 +2,10 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions sémantiques.
 
+## [0.6.1] - 2026-12-24
+### Corrigé
+- Une origine, une anecdote ou une accroche qui affirme un sens absent de tous les extraits est refusée.
+
 ## [0.6.0] - 2026-12-24
 ### Ajouté
 - `onomalab-fiche --tous` : mode lot vers `fiches.jsonl`, avec reprise et arrêt si le fournisseur est en erreur.

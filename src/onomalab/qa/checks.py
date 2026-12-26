@@ -10,6 +10,8 @@ from onomalab.schema.fiche import FichePrenom
 MAX_MOTS_COPIES = 10  # violation si la suite commune dépasse 10 mots
 ACCROCHES_BANALES = ("découvrez", "plongez", "fascinant")
 GLOSE = re.compile(r"«[^»]{2,}»")  # sens donné entre guillemets : « terre », « cerf »
+AFFIRME_UN_SENS = re.compile(r"signifie\b|signifiant|veu(?:t|lent) dire|désignant", re.IGNORECASE)
+GLOSE_ENTRE_PARENTHESES = re.compile(r"\([a-zàâçéèêëîïôûù ]{3,}\)")  # leo (lion)
 
 
 def verifier_fiche(
@@ -45,6 +47,17 @@ def verifier_fiche(
                 )
         if aff.confiance == "debattu" and not fiche.alertes:
             problemes.append(f"{nom} : confiance 'debattu' sans alerte explicite")
+    if not any(GLOSE.search(t) or GLOSE_ENTRE_PARENTHESES.search(t) for t in extraits.values()):
+        for nom, texte in (
+            ("origine", fiche.origine.texte),
+            ("anecdote", fiche.anecdote.texte if fiche.anecdote else ""),
+            ("accroche", fiche.accroche_hook),
+        ):
+            if AFFIRME_UN_SENS.search(texte):
+                problemes.append(
+                    f"{nom} : affirme un sens alors qu'aucun extrait n'en donne ; "
+                    "dis seulement de quelle langue ou de quel nom vient le prénom"
+                )
     sig = fiche.signification
     if sig is not None:
         textes = [extraits.get(src.extrait_id, "") for src in sig.sources]
