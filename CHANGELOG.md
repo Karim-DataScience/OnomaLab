@@ -2,6 +2,10 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions sémantiques.
 
+## [0.7.0] - 2026-12-26
+### Ajouté
+- `python -m onomalab.qa.revue` : validation humaine des fiches en page locale.
+
 ## [0.6.1] - 2026-12-24
 ### Corrigé
 - Une origine, une anecdote ou une accroche qui affirme un sens absent de tous les extraits est refusée.
