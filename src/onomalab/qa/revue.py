@@ -47,7 +47,18 @@ class Revue:
 
     def suivante(self) -> dict | None:
         faites = self.decisions()
-        return next((x for x in self.lignes if empreinte(x["fiche"]) not in faites), None)
+        restantes = [x for x in self.lignes if empreinte(x["fiche"]) not in faites]
+        # les mieux recoupées d'abord ; les fiches à source unique arrivent en dernier
+        with duckdb.connect(str(self.db), read_only=True) as con:  # une seule requête
+            ids = con.execute("SELECT prenom, extrait_id FROM extraits").fetchall()
+        sources: dict[str, set[str]] = {}
+        for prenom, i in ids:
+            sources.setdefault(prenom, set()).add(i.split(":")[0])
+        return max(
+            restantes,
+            key=lambda x: len(sources.get(x["fiche"]["prenom"], set()) - APPOINT),
+            default=None,
+        )
 
     def nb_sources(self, prenom: str) -> int:
         return len({i.split(":")[0] for i, _ in self.extraits(prenom)} - APPOINT)

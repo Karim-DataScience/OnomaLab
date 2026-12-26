@@ -2,6 +2,10 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions sémantiques.
 
+## [0.10.2] - 2026-12-26
+### Changé
+- Relecture : les fiches les mieux recoupées passent en premier.
+
 ## [0.10.1] - 2026-12-26
 ### Corrigé
 - Relecture : la page explique pourquoi la validation est bloquée.
