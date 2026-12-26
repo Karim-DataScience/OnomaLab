@@ -2,6 +2,18 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions sémantiques.
 
+## [0.9.0] - 2026-12-26
+### Ajouté
+- Extraction d'un dictionnaire de prénoms en PDF (`onomalab.ingest.livre`).
+- Import de l'export Behind the Name (`onomalab.ingest.btn`), genre et formes liées seulement.
+### Corrigé
+- Une page Wikipédia sans indication d'origine ne compte plus comme source.
+
+## [0.8.0] - 2026-12-26
+### Ajouté
+- Sources de recoupement Wikipédia FR et Wiktionary EN (`onomalab.ingest.wikimedia`).
+- Relecture : validation bloquée sur une source unique, bouton pour annuler la dernière décision.
+
 ## [0.7.0] - 2026-12-26
 ### Ajouté
 - `python -m onomalab.qa.revue` : validation humaine des fiches en page locale.

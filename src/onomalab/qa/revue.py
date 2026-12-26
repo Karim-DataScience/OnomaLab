@@ -21,6 +21,7 @@ from urllib.parse import parse_qs
 import duckdb
 
 DECISIONS = ("validee", "rejetee")
+MIN_SOURCES = 2  # pas de validation sur une source unique ; 3 et plus : bien recoupé
 
 
 def empreinte(fiche: dict) -> str:
@@ -47,19 +48,18 @@ class Revue:
         faites = self.decisions()
         return next((x for x in self.lignes if empreinte(x["fiche"]) not in faites), None)
 
-    def decider(self, cle: str, decision: str, note: str = "") -> None:
-        fiche = next((x["fiche"] for x in self.lignes if empreinte(x["fiche"]) == cle), None)
-        if fiche is None or decision not in DECISIONS:
-            raise ValueError("décision invalide")
-        d = {
-            "prenom": fiche["prenom"],
-            "empreinte": cle,
-            "decision": decision,
-            "note": note.strip(),
-            "date": datetime.now(UTC).isoformat(timespec="seconds"),
-        }
-        with (self.lot / "decisions.jsonl").open("a", encoding="utf-8") as f:
-            f.write(json.dumps(d, ensure_ascii=False) + "\n")
+    def nb_sources(self, prenom: str) -> int:
+        return len({i.split(":")[0] for i, _ in self.extraits(prenom)})
+
+    def annuler(self) -> None:
+        """Retire la dernière décision : la fiche redevient « à relire »."""
+        restantes = _lire_jsonl(self.lot / "decisions.jsonl")[:-1]
+        (self.lot / "decisions.jsonl").write_text(
+            "".join(json.dumps(d, ensure_ascii=False) + "\n" for d in restantes), encoding="utf-8"
+        )
+        self._ecrire_validees()
+
+    def _ecrire_validees(self) -> None:
         faites = self.decisions()
         (self.lot / "validees.jsonl").write_text(
             "".join(
@@ -69,6 +69,23 @@ class Revue:
             ),
             encoding="utf-8",
         )
+
+    def decider(self, cle: str, decision: str, note: str = "") -> None:
+        fiche = next((x["fiche"] for x in self.lignes if empreinte(x["fiche"]) == cle), None)
+        if fiche is None or decision not in DECISIONS:
+            raise ValueError("décision invalide")
+        if decision == "validee" and self.nb_sources(fiche["prenom"]) < MIN_SOURCES:
+            raise ValueError("source unique : à recouper avant de valider")
+        d = {
+            "prenom": fiche["prenom"],
+            "empreinte": cle,
+            "decision": decision,
+            "note": note.strip(),
+            "date": datetime.now(UTC).isoformat(timespec="seconds"),
+        }
+        with (self.lot / "decisions.jsonl").open("a", encoding="utf-8") as f:
+            f.write(json.dumps(d, ensure_ascii=False) + "\n")
+        self._ecrire_validees()
 
     def extraits(self, prenom: str) -> list[tuple[str, str]]:
         with duckdb.connect(str(self.db), read_only=True) as con:
@@ -101,14 +118,18 @@ class Revue:
             sources = "".join(
                 f"<h3>{escape(i)}</h3><p>{escape(t)}</p>" for i, t in self.extraits(f["prenom"])
             )
-            corps = f"""<h1>{escape(f["prenom"])}</h1>
+            n = self.nb_sources(f["prenom"])
+            bloque = "" if n >= MIN_SOURCES else "disabled"
+            corps = f"""<h1>{escape(f["prenom"])}</h1><p>Sources différentes : {n}</p>
 <main><section><h2>Fiche</h2><p><b>{escape(f["accroche_hook"])}</b></p>{blocs}
 <ul>{alertes}</ul></section><section><h2>Sources</h2>{sources}</section></main>
 <form method="post"><input type="hidden" name="jeton" value="{jeton}">
 <input type="hidden" name="cle" value="{empreinte(f)}">
 <input name="note" placeholder="Pourquoi ? (facultatif)">
-<button name="decision" value="validee">Valider</button>
+<button name="decision" value="validee" {bloque}>Valider</button>
 <button name="decision" value="rejetee">Rejeter</button></form>"""
+        corps += f"""<form method="post"><input type="hidden" name="jeton" value="{jeton}">
+<button name="decision" value="annuler">Annuler la dernière décision</button></form>"""
         return f"""<!doctype html><html lang="fr"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Relecture OnomaLab</title><style>
@@ -141,9 +162,14 @@ def creer_serveur(revue: Revue, port: int = 8765) -> HTTPServer:
                 self.send_error(403)
                 return
             try:
-                revue.decider(
-                    champs.get("cle", ""), champs.get("decision", ""), champs.get("note", "")
-                )
+                if champs.get("decision") == "annuler":
+                    revue.annuler()
+                else:
+                    revue.decider(
+                        champs.get("cle", ""),
+                        champs.get("decision", ""),
+                        champs.get("note", ""),
+                    )
             except ValueError:
                 self.send_error(400)
                 return
