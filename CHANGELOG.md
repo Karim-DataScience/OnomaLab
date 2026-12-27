@@ -2,6 +2,23 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions sémantiques.
 
+## [0.12.0] - 2026-12-27
+### Corrigé
+- Astérisques et crochets vides retirés des textes des fiches.
+
+## [0.11.2] - 2026-12-27
+### Ajouté
+- Profil de découpage `tanet` (rubrique Étymologie seulement).
+
+## [0.11.1] - 2026-12-27
+### Ajouté
+- Profil de découpage `hanks`.
+
+## [0.11.0] - 2026-12-27
+### Ajouté
+- Belèze et sources privées (`prive-`) : les fiches concernées sont marquées « ne pas publier ».
+- Extraction de livres : deux colonnes, tolérance d'espacement, un extrait par prénom.
+
 ## [0.10.2] - 2026-12-26
 ### Changé
 - Relecture : les fiches les mieux recoupées passent en premier.

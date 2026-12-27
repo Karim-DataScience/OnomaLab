@@ -34,4 +34,19 @@ sources:
     type: livre
     statut: verifie
     licence: "domaine public ; conditions de la numérisation à vérifier"
+  - id: beleze-1863
+    nom: Belèze, Dictionnaire des noms de baptême (1863)
+    type: livre
+    statut: verifie
+    licence: "domaine public ; numérisation à vérifier"
+  - id: prive-hanks
+    nom: Hanks et Hodges, A Dictionary of First Names
+    type: livre
+    statut: verifie
+    licence: "protégé ; usage privé de recherche, non publiable"
+  - id: prive-tanet
+    nom: Tanet, dictionnaire des prénoms
+    type: livre
+    statut: verifie
+    licence: "protégé ; usage privé de recherche, non publiable"
 notes: ""

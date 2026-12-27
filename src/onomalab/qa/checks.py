@@ -14,10 +14,12 @@ AFFIRME_UN_SENS = re.compile(r"signifie\b|signifiant|veu(?:t|lent) dire|désigna
 GLOSE_ENTRE_PARENTHESES = re.compile(r"\([a-zàâçéèêëîïôûù ]{3,}\)")  # leo (lion)
 
 # Dictionnaires de prénoms : chaque article donne le sens, sans guillemets
-DICTIONNAIRES = ("ferriere-1898:",)
+DICTIONNAIRES = ("ferriere-1898:", "prive-hanks:", "prive-tanet:")
 
 
 def porte_un_sens(extrait_id: str, texte: str) -> bool:
+    if extrait_id.startswith("beleze-1863:") and "[" in texte:  # sens entre crochets
+        return True
     return extrait_id.startswith(DICTIONNAIRES) or bool(GLOSE.search(texte))
 
 

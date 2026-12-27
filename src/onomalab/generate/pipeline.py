@@ -198,6 +198,11 @@ def _retirer_signification(ctx: ContexteFiche, sortie: SortieLLM, dernier: bool)
     return True
 
 
+def _nettoyer(texte: str) -> str:
+    """Retire les astérisques (formes reconstruites, gras) et les crochets vides."""
+    return " ".join(re.sub(r"\*|\[\W*\]", "", texte).split())
+
+
 def _probleme_accroche(hook: str) -> str | None:
     mots = len(hook.split())
     if mots > HOOK_MAX_MOTS:
@@ -333,12 +338,17 @@ def _generer(
             hook, tokens_hook, trace = _reparer_accroche(client, sortie.accroche_hook)
             tokens += tokens_hook
             historique.extend(f"essai {essai} : {t}" for t in trace)
-            sortie.accroche_hook = hook
+            sortie.accroche_hook = _nettoyer(hook)
+            for champ in (sortie.origine, sortie.signification, sortie.anecdote):
+                if champ is not None:
+                    champ.texte = _nettoyer(champ.texte)
             retiree = _retirer_signification(ctx, sortie, dernier=essai == essais)
             fiche = construire_fiche(ctx, sortie)
             if retiree:
                 fiche.alertes.append(ALERTE_RETRAIT)
                 historique.append(f"essai {essai} : signification retirée par le code")
+            if any(e.extrait_id.startswith("prive-") for e in ctx.extraits):
+                fiche.alertes.append("usage privé : source protégée consultée, ne pas publier")
             problemes = verifier_fiche(fiche, textes)
             if not problemes:
                 return ResultatFiche(
