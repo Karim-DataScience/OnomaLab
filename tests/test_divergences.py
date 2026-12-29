@@ -1,4 +1,5 @@
 from onomalab.ingest.texte import phrases_par_nom
+from onomalab.ingest.wikimedia import etymologie
 from onomalab.qa.divergences import divergent, par_source
 
 
@@ -20,3 +21,15 @@ def test_texte_brut_exige_le_nom_et_un_indice():
     assert phrases_par_nom(texte, ["Adam", "Eve"]) == {
         "Adam": "Adam is a Hebrew word meaning red earth, as is told."
     }
+
+
+def test_texte_brut_ignore_tableaux_et_mentions_lointaines():
+    texte = (
+        "│Luke │Luc │ Latin Lucas is the form derived in Italian and in Spanish │\n\n"
+        "A very long story about many other persons and places ends with Lucas, a Greek."
+    )
+    assert phrases_par_nom(texte, ["Lucas"]) == {}
+
+
+def test_wikipedia_anglaise_sans_origine_ne_compte_pas():
+    assert etymologie("wikipedia-en", "Hugo is a given name.") == ""

@@ -41,6 +41,7 @@ AGENT = "OnomaLab/0.8 (https://github.com/Karim-DataScience/OnomaLab)"
 INDICE_ORIGINE = re.compile(
     r"(?i)\b(origine|latin|grec|hébr|germani|arabe|breton|celt|vient|dérivé|issu|signifi)"
 )
+ORIGIN_HINT = re.compile(r"(?i)\b(origin|deriv|latin|greek|hebrew|german|arabic|celtic|irish|mean)")
 _TITRE = re.compile(r"^(=+)\s*(.*?)\s*=+\s*$", re.M)
 
 
@@ -58,7 +59,9 @@ def etymologie(source: str, texte: str) -> str:
         if "given name" not in s[0][2].lower():
             return ""
         utiles = [c for _, t, c in s if re.search("(?i)etymology|origin|meaning", t) and c]
-        return " ".join([s[0][2], *utiles])
+        if utiles:
+            return " ".join([s[0][2], *utiles])
+        return s[0][2] if ORIGIN_HINT.search(s[0][2]) else ""  # « X is a given name. » ne dit rien
     if source == "wikipedia-fr":
         if "prénom" not in s[0][2].lower():
             return ""

@@ -28,15 +28,21 @@ def phrases_par_nom(texte: str, noms: list[str], maximum: int = 3) -> dict[str, 
     phrases = [
         " ".join(p.split())
         for bloc in re.split(r"\n\s*\n", texte)
+        if not re.search("[│┌└├]", bloc)  # tableaux de formes, sans étymologie
         for p in re.split(r"(?<=[.!?])\s+(?=[A-Z])", bloc)
     ]
     phrases = [p for p in phrases if 40 <= len(p) <= 600 and INDICE.search(p)]
     resultat = {}
     for nom in noms:
         motif = re.compile(rf"(?<![\w-]){re.escape(nom)}(?![\w-])")
-        trouvees = [p for p in phrases if motif.search(p)]
-        # les phrases où le nom apparaît tôt ont plus de chances de porter sur lui
-        trouvees.sort(key=lambda p: motif.search(p).start())
+        # le nom doit ouvrir la phrase et l'indice le suivre de près, sinon elle parle d'autre chose
+        trouvees = [
+            p
+            for p in phrases
+            if (m := motif.search(p))
+            and m.start() <= 60
+            and INDICE.search(p[m.end() : m.end() + 90])
+        ]
         if trouvees:
             resultat[nom] = " […] ".join(trouvees[:maximum])[:1200]
     return resultat

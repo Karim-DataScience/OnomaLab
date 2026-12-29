@@ -2,6 +2,11 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions sémantiques.
 
+## [0.14.1] - 2026-12-29
+### Corrigé
+- Yonge : tableaux et phrases hors sujet écartés ; source d'appoint.
+- Une page Wikipedia anglaise sans origine ne compte plus comme source.
+
 ## [0.14.0] - 2026-12-29
 ### Ajouté
 - Sources Wikipedia EN et livres en texte brut (`onomalab.ingest.texte`).
