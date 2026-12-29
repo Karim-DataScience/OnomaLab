@@ -2,6 +2,10 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions sémantiques.
 
+## [0.13.0] - 2026-12-27
+### Ajouté
+- Signalement des origines divergentes entre sources (relecture et `onomalab.qa.divergences`).
+
 ## [0.12.0] - 2026-12-27
 ### Corrigé
 - Astérisques et crochets vides retirés des textes des fiches.

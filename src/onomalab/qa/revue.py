@@ -20,6 +20,8 @@ from urllib.parse import parse_qs
 
 import duckdb
 
+from onomalab.qa.divergences import divergent, par_source, resume
+
 DECISIONS = ("validee", "rejetee")
 MIN_SOURCES = 2  # pas de validation sur une source unique ; 3 et plus : bien recoupé
 APPOINT = {"superprenom"}  # affichée, mais ne compte pas dans le minimum
@@ -137,6 +139,9 @@ class Revue:
                 if n >= MIN_SOURCES
                 else f" — <b>validation bloquée, il en faut {MIN_SOURCES}</b> (rejet possible)"
             )
+            langues = par_source(self.extraits(f["prenom"]))
+            if divergent(langues):
+                motif += f"<br><b>Origines divergentes</b> — {escape(resume(langues))}"
             corps = f"""<h1>{escape(f["prenom"])}</h1><p>Sources comptées : {n}{motif}</p>
 <main><section><h2>Fiche</h2><p><b>{escape(f["accroche_hook"])}</b></p>{blocs}
 <ul>{alertes}</ul></section><section><h2>Sources</h2>{sources}</section></main>
