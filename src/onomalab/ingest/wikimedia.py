@@ -26,6 +26,11 @@ SOURCES = {
         "Wikipédia",
         "Contributeurs de Wikipédia",
     ),
+    "wikipedia-en": (
+        "https://en.wikipedia.org/w/api.php",
+        "Wikipedia",
+        "Wikipedia contributors",
+    ),
     "wiktionary-en": (
         "https://en.wiktionary.org/w/api.php",
         "Wiktionary",
@@ -49,6 +54,11 @@ def sections(texte: str) -> list[tuple[int, str, str]]:
 def etymologie(source: str, texte: str) -> str:
     """Passage utile d'une page, ou chaîne vide si la page ne parle pas d'un prénom."""
     s = sections(texte)
+    if source == "wikipedia-en":
+        if "given name" not in s[0][2].lower():
+            return ""
+        utiles = [c for _, t, c in s if re.search("(?i)etymology|origin|meaning", t) and c]
+        return " ".join([s[0][2], *utiles])
     if source == "wikipedia-fr":
         if "prénom" not in s[0][2].lower():
             return ""
@@ -96,7 +106,10 @@ def telecharger(source: str, prenoms: list[str], dossier: Path, pause: float = 1
         fichier = dossier / f"{p}.txt"
         if fichier.exists():
             continue
-        titres = [f"{p} (prénom)", p] if source == "wikipedia-fr" else [p]
+        titres = {
+            "wikipedia-fr": [f"{p} (prénom)", p],
+            "wikipedia-en": [f"{p} (given name)", f"{p} (name)", p],
+        }.get(source, [p])
         texte = ""
         for titre in titres:
             texte = page(source, titre)

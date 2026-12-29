@@ -2,6 +2,13 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions sémantiques.
 
+## [0.14.0] - 2026-12-29
+### Ajouté
+- Sources Wikipedia EN et livres en texte brut (`onomalab.ingest.texte`).
+- `--raisonnement` pour Gemma 4.
+### Corrigé
+- Moins de fausses divergences (formes apparentées, latin et grec de transmission).
+
 ## [0.13.0] - 2026-12-27
 ### Ajouté
 - Signalement des origines divergentes entre sources (relecture et `onomalab.qa.divergences`).

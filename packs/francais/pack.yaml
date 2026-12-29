@@ -49,4 +49,14 @@ sources:
     type: livre
     statut: verifie
     licence: "protégé ; usage privé de recherche, non publiable"
+  - id: wikipedia-en
+    nom: Wikipedia en anglais
+    type: web
+    statut: verifie
+    licence: "CC BY-SA 4.0"
+  - id: yonge-1884
+    nom: Yonge, History of Christian Names (1884)
+    type: livre
+    statut: verifie
+    licence: "domaine public"
 notes: ""

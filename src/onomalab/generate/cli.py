@@ -14,6 +14,21 @@ from onomalab.generate.pipeline import Journal, construire_messages, produire_fi
 from onomalab.ingest.insee import connecter
 
 
+class AvecRaisonnement:
+    """Ajoute le jeton de Gemma 4 ; le modèle est renommé pour ne pas mélanger les lots."""
+
+    def __init__(self, client: ClientLLM):
+        self.client = client
+        self.modele = f"{client.modele}+think"
+
+    def generer(self, messages: list[dict[str, str]], schema: dict | None = None) -> str:
+        premier = dict(messages[0], content="<|think|>\n" + messages[0]["content"])
+        return self.client.generer([premier, *messages[1:]], schema)
+
+    def __getattr__(self, nom: str):
+        return getattr(self.client, nom)
+
+
 def ajouter_arguments_modele(p: argparse.ArgumentParser) -> None:
     """Arguments communs à `onomalab-fiche` et `onomalab-eval`."""
     p.add_argument("--fournisseur", choices=["ollama", "lmstudio", "openai", "compatible"])
@@ -29,6 +44,11 @@ def ajouter_arguments_modele(p: argparse.ArgumentParser) -> None:
         action="store_true",
         help="désactive le raisonnement (Ollama seulement)",
     )
+    p.add_argument(
+        "--raisonnement",
+        action="store_true",
+        help="Gemma 4 : active le raisonnement (jeton <|think|> dans le prompt système)",
+    )
     p.add_argument("--delai", type=float, default=300.0, help="délai maximal par appel (secondes)")
     p.add_argument("--temperature", type=float, default=0.2, help="0 = le plus reproductible")
     p.add_argument("--essais", type=int, default=3)
@@ -37,7 +57,7 @@ def ajouter_arguments_modele(p: argparse.ArgumentParser) -> None:
 
 
 def client_depuis_arguments(args: argparse.Namespace) -> ClientLLM:
-    return creer_client(
+    client = creer_client(
         args.fournisseur,
         args.modele or "?",
         args.url,
@@ -48,6 +68,7 @@ def client_depuis_arguments(args: argparse.Namespace) -> ClientLLM:
         args.sans_raisonnement,
         args.temperature,
     )
+    return AvecRaisonnement(client) if args.raisonnement else client
 
 
 def main(argv: list[str] | None = None) -> None:

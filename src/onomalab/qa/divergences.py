@@ -35,16 +35,28 @@ def langues(texte: str) -> set[str]:
     return trouvees - VEHICULES or trouvees
 
 
+# Hanks liste les formes d'autres langues (« Cognates: Irish … ») : ce n'est pas l'origine
+RENVOIS = re.compile(
+    r"(?i)\b(cognates?|variants?|short forms?|pet forms?|feminine forms?)\b.*", re.S
+)
+
+
 def par_source(extraits: list[tuple[str, str]]) -> dict[str, set[str]]:
     resultat: dict[str, set[str]] = {}
     for extrait_id, texte in extraits:
-        resultat.setdefault(extrait_id.split(":")[0], set()).update(langues(texte))
+        source = extrait_id.split(":")[0]
+        if source == "prive-hanks":
+            texte = RENVOIS.sub("", texte)
+        resultat.setdefault(source, set()).update(langues(texte))
     return {s: v for s, v in resultat.items() if v}
 
 
 def divergent(sources: dict[str, set[str]]) -> bool:
-    """Vrai si deux sources n'ont aucune langue en commun."""
-    ensembles = list(sources.values())
+    """Vrai si deux sources nomment des langues d'origine sans aucune en commun.
+
+    Une source qui ne cite que le latin ou le grec (voie de transmission) n'en contredit aucune.
+    """
+    ensembles = [v for v in sources.values() if v - VEHICULES]
     return any(not (a & b) for i, a in enumerate(ensembles) for b in ensembles[i + 1 :])
 
 
