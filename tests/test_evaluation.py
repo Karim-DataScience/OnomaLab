@@ -69,7 +69,7 @@ def test_cli_eval(tmp_path, capsys):
     finally:
         serveur.fermer()
     assert "Fiches produites : 1/1" in capsys.readouterr().out
-    [rapport] = list((tmp_path / "evals").glob("m_x_fiche-v4_*.json"))
+    [rapport] = list((tmp_path / "evals").glob("m_x_fiche-v5_*.json"))
     contenu = json.loads(rapport.read_text(encoding="utf-8"))
     assert contenu["fiches_ok"] == 1 and contenu["temperature"] == 0.0  # évaluation reproductible
 

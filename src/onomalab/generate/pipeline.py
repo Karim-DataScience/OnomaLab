@@ -25,7 +25,7 @@ from onomalab.qa.checks import ACCROCHES_BANALES, porte_un_sens, verifier_fiche
 from onomalab.rag.extraits import textes_par_id
 from onomalab.schema.fiche import HOOK_MAX_MOTS, Affirmation, Confiance, FichePrenom
 
-PROMPT_VERSION = "fiche-v4"
+PROMPT_VERSION = "fiche-v5"
 
 PROMPT_SYSTEME = """Tu rédiges la fiche d'un prénom pour une vidéo courte racontée à voix haute.
 
@@ -41,6 +41,7 @@ RÈGLES ABSOLUES
 9. N'écris aucun chiffre ni aucune date qui ne soit pas dans un extrait.
 10. "accroche_hook" : 8 mots au plus (jamais plus de 11) ; elle donne envie d'écouter la suite grâce à UN fait précis tiré des extraits, sans le révéler en entier. Interdit : « Découvrez », « Plongez », « fascinant ».
 11. Confiance : "atteste" (les extraits l'affirment), "debattu" (hypothèses ou désaccord), "tradition_populaire" (étymologie populaire).
+12. "signification" porte UN SEUL sens, celui que le plus d'extraits donnent. N'ajoute jamais un second sens avec « aussi » ou « également ». Les autres hypothèses vont dans "origine", présentées comme des hypothèses.
 
 SORTIE : un objet JSON, rien d'autre, conforme au schéma demandé."""
 
@@ -176,6 +177,8 @@ def construire_fiche(ctx: ContexteFiche, sortie: SortieLLM) -> FichePrenom:
         alertes=list(dict.fromkeys(alertes)),
     )
 
+
+SENS_MULTIPLES = re.compile(r"(?i)\b(aussi|également)\b")
 
 ALERTE_RETRAIT = (
     "signification retirée par le code (non attestée) : vérifier que l'origine "
@@ -352,6 +355,14 @@ def _generer(
             if any(e.extrait_id.startswith("prive-") for e in ctx.extraits):
                 fiche.alertes.append("usage privé : source protégée consultée, ne pas publier")
             problemes = verifier_fiche(fiche, textes)
+            sig = fiche.signification
+            if sig and SENS_MULTIPLES.search(sig.texte):
+                if essai < essais:
+                    problemes.append("signification : garde UN SEUL sens, sans « aussi »")
+                else:
+                    fiche.alertes.append("plusieurs sens réunis dans la signification")
+            if sig and {s.extrait_id.split(":")[0] for s in sig.sources} == {"superprenom"}:
+                fiche.alertes.append("sens tiré de la seule source d'appoint")
             if not problemes:
                 return ResultatFiche(
                     ctx.prenom,

@@ -306,7 +306,7 @@ def test_journal(tmp_path):
     journal = Journal(tmp_path / "runs" / "runs.jsonl")
     produire_fiche(con, "Alexandre", FauxLLM(reponse()), journal=journal)
     ligne = json.loads((tmp_path / "runs" / "runs.jsonl").read_text(encoding="utf-8"))
-    assert ligne["ok"] and ligne["modele"] == "faux-1" and ligne["prompt"] == "fiche-v4"
+    assert ligne["ok"] and ligne["modele"] == "faux-1" and ligne["prompt"] == "fiche-v5"
     assert ligne["extraits"] == [ID_ALEX]
 
 

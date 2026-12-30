@@ -4,7 +4,7 @@ import pytest
 
 from onomalab.generate.lot import executer_lot
 from onomalab.generate.pipeline import produire_fiche
-from tests.test_generation import FauxLLM, _base, reponse
+from tests.test_generation import ID_ALEX, FauxLLM, _base, _extrait, reponse
 
 
 def test_lot_ecrit_puis_reprend(tmp_path):
@@ -33,3 +33,12 @@ def test_sens_affirme_dans_l_origine_sans_glose_refuse(tmp_path):
     llm = FauxLLM(*[reponse(texte="Un prénom qui signifie lumière.")] * 3)
     res = produire_fiche(con, "Alexandre", llm)
     assert not res.ok and any("affirme un sens" in x for x in res.problemes)
+
+
+def test_deux_sens_reunis_sont_refaits_puis_signales(tmp_path):
+    con = _base(tmp_path, [_extrait("Alexandre", "Un mot signifiant « homme ».")])
+    sig = {"texte": "« Homme », mais aussi « roi ».", "extrait_ids": [ID_ALEX]}
+    llm = FauxLLM(*[reponse(signification={**sig, "confiance": "debattu"})] * 3)
+    res = produire_fiche(con, "Alexandre", llm)
+    assert res.ok and res.tentatives == 3
+    assert "plusieurs sens réunis dans la signification" in res.fiche.alertes

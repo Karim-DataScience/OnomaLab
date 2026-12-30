@@ -2,6 +2,11 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions sémantiques.
 
+## [0.16.0] - 2026-12-30
+### Changé
+- Prompt `fiche-v5` : un seul sens par signification, nouvel essai s'il en réunit deux.
+- Alerte quand le sens ne vient que de la source d'appoint.
+
 ## [0.15.0] - 2026-12-29
 ### Changé
 - LM Studio : `--sans-raisonnement` et `--raisonnement` envoient `reasoning_effort`.
