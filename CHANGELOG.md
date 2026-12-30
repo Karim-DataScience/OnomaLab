@@ -2,6 +2,12 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions sémantiques.
 
+## [0.15.0] - 2026-12-29
+### Changé
+- LM Studio : `--sans-raisonnement` et `--raisonnement` envoient `reasoning_effort`.
+### Corrigé
+- Identifiants d'extraits retirés des alertes.
+
 ## [0.14.1] - 2026-12-29
 ### Corrigé
 - Yonge : tableaux et phrases hors sujet écartés ; source d'appoint.

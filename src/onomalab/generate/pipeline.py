@@ -344,6 +344,8 @@ def _generer(
                     champ.texte = _nettoyer(champ.texte)
             retiree = _retirer_signification(ctx, sortie, dernier=essai == essais)
             fiche = construire_fiche(ctx, sortie)
+            # le modèle recopie parfois des identifiants d'extraits dans les alertes
+            fiche.alertes = [a for a in fiche.alertes if not re.fullmatch(r"[\w-]+:\S+#\d+", a)]
             if retiree:
                 fiche.alertes.append(ALERTE_RETRAIT)
                 historique.append(f"essai {essai} : signification retirée par le code")

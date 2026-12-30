@@ -15,15 +15,12 @@ from onomalab.ingest.insee import connecter
 
 
 class AvecRaisonnement:
-    """Ajoute le jeton de Gemma 4 ; le modèle est renommé pour ne pas mélanger les lots."""
+    """Demande le raisonnement ; le modèle est renommé pour ne pas mélanger les lots."""
 
     def __init__(self, client: ClientLLM):
+        client.effort = "medium"
         self.client = client
         self.modele = f"{client.modele}+think"
-
-    def generer(self, messages: list[dict[str, str]], schema: dict | None = None) -> str:
-        premier = dict(messages[0], content="<|think|>\n" + messages[0]["content"])
-        return self.client.generer([premier, *messages[1:]], schema)
 
     def __getattr__(self, nom: str):
         return getattr(self.client, nom)
@@ -42,12 +39,12 @@ def ajouter_arguments_modele(p: argparse.ArgumentParser) -> None:
     p.add_argument(
         "--sans-raisonnement",
         action="store_true",
-        help="désactive le raisonnement (Ollama seulement)",
+        help="désactive le raisonnement (Ollama, LM Studio)",
     )
     p.add_argument(
         "--raisonnement",
         action="store_true",
-        help="Gemma 4 : active le raisonnement (jeton <|think|> dans le prompt système)",
+        help="active le raisonnement (LM Studio)",
     )
     p.add_argument("--delai", type=float, default=300.0, help="délai maximal par appel (secondes)")
     p.add_argument("--temperature", type=float, default=0.2, help="0 = le plus reproductible")
@@ -57,6 +54,8 @@ def ajouter_arguments_modele(p: argparse.ArgumentParser) -> None:
 
 
 def client_depuis_arguments(args: argparse.Namespace) -> ClientLLM:
+    if args.raisonnement and args.fournisseur != "lmstudio":
+        raise ValueError("--raisonnement n'est géré que pour LM Studio")
     client = creer_client(
         args.fournisseur,
         args.modele or "?",

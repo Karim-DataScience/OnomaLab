@@ -123,6 +123,7 @@ class ClientOpenAICompatible:
     delai: float = 300.0
     max_tokens: int | None = None
     fournisseur: str = "compatible"
+    effort: str | None = None  # reasoning_effort : "none" coupe le raisonnement
     dernier_usage: dict | None = field(default=None, repr=False)
 
     def _entetes(self) -> dict[str, str]:
@@ -143,6 +144,8 @@ class ClientOpenAICompatible:
             charge["response_format"] = {"type": "json_object"}
         if self.max_tokens:
             charge["max_tokens"] = self.max_tokens
+        if self.effort:
+            charge["reasoning_effort"] = self.effort
         data = _requete(
             f"{self.url.rstrip('/')}/chat/completions", charge, self._entetes(), self.delai
         )
@@ -185,11 +188,8 @@ def creer_client(
 ) -> ClientLLM:
     if mode_json is not None and mode_json not in MODES_JSON:
         raise ValueError(f"mode JSON inconnu : {mode_json!r} (attendu : {', '.join(MODES_JSON)})")
-    if sans_raisonnement and fournisseur != "ollama":
-        raise ValueError(
-            "--sans-raisonnement n'est géré que pour Ollama ; pour LM Studio, régler le "
-            "raisonnement du modèle dans son interface"
-        )
+    if sans_raisonnement and fournisseur not in ("ollama", "lmstudio"):
+        raise ValueError("--sans-raisonnement n'est géré que pour Ollama et LM Studio")
     if fournisseur == "ollama":
         return ClientOllama(
             modele=modele,
@@ -203,6 +203,7 @@ def creer_client(
         return ClientOpenAICompatible(
             modele, url or URL_LMSTUDIO, None, mode_json or "json_schema", delai=delai,
             max_tokens=max_tokens, temperature=temperature, fournisseur="lmstudio",
+            effort="none" if sans_raisonnement else None,
         )  # fmt: skip
     if fournisseur == "openai":
         cle = os.environ.get(cle_env)
