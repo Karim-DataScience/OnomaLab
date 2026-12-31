@@ -4,6 +4,7 @@ import pytest
 
 from onomalab.generate.lot import executer_lot
 from onomalab.generate.pipeline import produire_fiche
+from onomalab.qa.checks import porte_un_sens
 from tests.test_generation import ID_ALEX, FauxLLM, _base, _extrait, reponse
 
 
@@ -42,3 +43,9 @@ def test_deux_sens_reunis_sont_refaits_puis_signales(tmp_path):
     res = produire_fiche(con, "Alexandre", llm)
     assert res.ok and res.tentatives == 3
     assert "plusieurs sens réunis dans la signification" in res.fiche.alertes
+
+
+def test_sens_sans_guillemets_reconnu():
+    assert porte_un_sens("wikipedia-fr:X#1", "Ce nom signifie noble.")
+    assert porte_un_sens("wiktionary-en:X#1", "A word meaning earth.")
+    assert not porte_un_sens("wiktionary-en:X#1", "It is by no means certain.")

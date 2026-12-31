@@ -2,6 +2,11 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions sémantiques.
 
+## [0.18.0] - 2026-12-31
+### Changé
+- Un sens écrit sans guillemets est reconnu ; nouvel essai si seul Super Prénom est cité alors
+  qu'une source principale donne un sens.
+
 ## [0.17.0] - 2026-12-31
 ### Ajouté
 - Recherche web d'appoint (`onomalab.ingest.web`), qui respecte robots.txt et TDMRep.

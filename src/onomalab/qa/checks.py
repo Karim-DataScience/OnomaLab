@@ -17,10 +17,18 @@ GLOSE_ENTRE_PARENTHESES = re.compile(r"\([a-zàâçéèêëîïôûù ]{3,}\)") 
 DICTIONNAIRES = ("ferriere-1898:", "prive-hanks:", "prive-tanet:")
 
 
+# sens écrit sans guillemets : « signifie noble », « meaning earth »
+SENS_EN_TOUTES_LETTRES = re.compile(
+    r"(?i)\bsignifi(?:e|ant)\b|veu(?:t|lent) dire|(?<!no )\bmean(?:s|ing)\b"
+)
+
+
 def porte_un_sens(extrait_id: str, texte: str) -> bool:
     if extrait_id.startswith("beleze-1863:") and "[" in texte:  # sens entre crochets
         return True
-    return extrait_id.startswith(DICTIONNAIRES) or bool(GLOSE.search(texte))
+    return extrait_id.startswith(DICTIONNAIRES) or bool(
+        GLOSE.search(texte) or SENS_EN_TOUTES_LETTRES.search(texte)
+    )
 
 
 def verifier_fiche(

@@ -362,7 +362,19 @@ def _generer(
                 else:
                     fiche.alertes.append("plusieurs sens réunis dans la signification")
             if sig and {s.extrait_id.split(":")[0] for s in sig.sources} == {"superprenom"}:
-                fiche.alertes.append("sens tiré de la seule source d'appoint")
+                mieux = [
+                    e.extrait_id
+                    for e in ctx.extraits
+                    if not e.extrait_id.startswith(("superprenom:", "prive-web:"))
+                    and porte_un_sens(e.extrait_id, e.texte)
+                ]
+                if mieux and essai < essais:
+                    problemes.append(
+                        "signification : tu ne cites que superprenom ; donne le sens des "
+                        f"extraits {mieux[:4]} et cite-les, ou mets null s'ils n'en donnent pas"
+                    )
+                else:
+                    fiche.alertes.append("sens tiré de la seule source d'appoint")
             if not problemes:
                 return ResultatFiche(
                     ctx.prenom,
