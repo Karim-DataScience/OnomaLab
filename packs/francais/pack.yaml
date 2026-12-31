@@ -59,4 +59,9 @@ sources:
     type: livre
     statut: verifie
     licence: "domaine public"
+  - id: prive-web
+    nom: Pages web d'appoint
+    type: web
+    statut: a_verifier
+    licence: "protege, usage prive"
 notes: ""

@@ -24,7 +24,7 @@ from onomalab.qa.divergences import divergent, par_source, resume
 
 DECISIONS = ("validee", "rejetee")
 MIN_SOURCES = 2  # pas de validation sur une source unique ; 3 et plus : bien recoupé
-APPOINT = {"superprenom", "yonge-1884"}  # affichée, mais ne compte pas dans le minimum
+APPOINT = {"superprenom", "yonge-1884", "prive-web"}  # affichée, mais ne compte pas dans le minimum
 
 
 def empreinte(fiche: dict) -> str:
