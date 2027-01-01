@@ -3,7 +3,7 @@ import json
 import pytest
 
 from onomalab.generate.lot import executer_lot
-from onomalab.generate.pipeline import produire_fiche
+from onomalab.generate.pipeline import _sans_appoint, produire_fiche
 from onomalab.qa.checks import porte_un_sens
 from tests.test_generation import ID_ALEX, FauxLLM, _base, _extrait, reponse
 
@@ -49,3 +49,15 @@ def test_sens_sans_guillemets_reconnu():
     assert porte_un_sens("wikipedia-fr:X#1", "Ce nom signifie noble.")
     assert porte_un_sens("wiktionary-en:X#1", "A word meaning earth.")
     assert not porte_un_sens("wiktionary-en:X#1", "It is by no means certain.")
+
+
+def test_appoint_masque_quand_une_source_principale_donne_un_sens():
+    class E:
+        def __init__(self, i, texte):
+            self.extrait_id, self.texte = i, texte
+
+    appoint = E("superprenom:X#1", "Signification : « Éclairé ».")
+    avec = E("wikipedia-fr:X#1", "Ce nom signifie noble.")
+    sans = E("wikipedia-fr:X#2", "Prénom d'origine latine.")
+    assert _sans_appoint([appoint, avec]) == [avec]
+    assert _sans_appoint([appoint, sans]) == [appoint, sans]

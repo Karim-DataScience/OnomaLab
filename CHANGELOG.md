@@ -2,6 +2,11 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions sémantiques.
 
+## [0.19.0] - 2027-01-01
+### Changé
+- Les sources d'appoint sont masquées au modèle quand une source principale donne un sens.
+- SearXNG : délais plus longs, moteurs supplémentaires.
+
 ## [0.18.0] - 2026-12-31
 ### Changé
 - Un sens écrit sans guillemets est reconnu ; nouvel essai si seul Super Prénom est cité alors

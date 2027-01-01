@@ -206,6 +206,17 @@ def _nettoyer(texte: str) -> str:
     return " ".join(re.sub(r"\*|\[\W*\]", "", texte).split())
 
 
+APPOINT = ("superprenom:", "prive-web:")
+
+
+def _sans_appoint(extraits: list) -> list:
+    """Quand une source principale donne un sens, le modèle ne voit plus les appoints."""
+    principaux = [e for e in extraits if not e.extrait_id.startswith(APPOINT)]
+    if any(porte_un_sens(e.extrait_id, e.texte) for e in principaux):
+        return principaux
+    return extraits
+
+
 def _probleme_accroche(hook: str) -> str | None:
     mots = len(hook.split())
     if mots > HOOK_MAX_MOTS:
@@ -281,6 +292,7 @@ def produire_fiche(
 ) -> ResultatFiche:
     debut = time.monotonic()
     ctx = construire_contexte(con, prenom, packs)
+    ctx.extraits = _sans_appoint(ctx.extraits)
     historique: list[str] = []
     resultat = _generer(ctx, client, essais, historique)
     resultat.historique = historique
@@ -362,19 +374,7 @@ def _generer(
                 else:
                     fiche.alertes.append("plusieurs sens réunis dans la signification")
             if sig and {s.extrait_id.split(":")[0] for s in sig.sources} == {"superprenom"}:
-                mieux = [
-                    e.extrait_id
-                    for e in ctx.extraits
-                    if not e.extrait_id.startswith(("superprenom:", "prive-web:"))
-                    and porte_un_sens(e.extrait_id, e.texte)
-                ]
-                if mieux and essai < essais:
-                    problemes.append(
-                        "signification : tu ne cites que superprenom ; donne le sens des "
-                        f"extraits {mieux[:4]} et cite-les, ou mets null s'ils n'en donnent pas"
-                    )
-                else:
-                    fiche.alertes.append("sens tiré de la seule source d'appoint")
+                fiche.alertes.append("sens tiré de la seule source d'appoint")
             if not problemes:
                 return ResultatFiche(
                     ctx.prenom,

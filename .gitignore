@@ -22,3 +22,10 @@ data/processed/runs/
 data/processed/fiches/
 data/processed/lot/
 data/processed/*.txt
+
+# essais locaux et passages de livres protégés
+/diag.txt
+/*_p*.png
+data/processed/cmp/
+data/processed/essai/
+.venv-web/
